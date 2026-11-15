@@ -13,6 +13,7 @@ use rr_rustc_interface::attr_ir::AttrItem;
 use rr_rustc_interface::hir::def_id::{DefId, LocalDefId};
 use rr_rustc_interface::middle::ty;
 use rr_rustc_interface::span::{bug, span_bug};
+use rr_rustc_interface::type_ir::CallerBoundsIterator as _;
 use traits::resolution;
 use typed_arena::Arena;
 
@@ -361,7 +362,7 @@ impl<'tcx, 'def> TR<'tcx, 'def> {
         let param_env: ty::ParamEnv<'tcx> = self.tcx.param_env(did);
 
         let mut deps = BTreeSet::new();
-        for clause in param_env.caller_bounds() {
+        for clause in param_env.caller_bounds().all_clauses(self.tcx).iter() {
             let kind = clause.kind().skip_binder();
             if let ty::ClauseKind::Trait(pred) = kind {
                 let other_did = pred.trait_ref.def_id;

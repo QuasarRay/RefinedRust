@@ -10,7 +10,7 @@ use log::{info, trace};
 use radium::specs;
 use rr_rustc_interface::hir::def_id::DefId;
 use rr_rustc_interface::middle::ty::{self, TypeFoldable as _, TypeSuperFoldable as _};
-use rr_rustc_interface::type_ir::{ClausePolarity, Upcast as _};
+use rr_rustc_interface::type_ir::{CallerBoundsIterator as _, ClausePolarity, Upcast as _};
 
 use crate::base::TranslationError;
 use crate::error::Message;
@@ -65,7 +65,7 @@ pub(crate) fn get_trait_requirements_with_origin<'tcx>(
     // Determine whether we are declaring the scope of a trait method or trait impl method
     let in_trait_decl = tcx.trait_of_assoc(did);
 
-    let clauses = typing_env.param_env.caller_bounds().collect::<Vec<_>>();
+    let clauses = typing_env.param_env.caller_bounds().all_clauses(tcx).iter().collect::<Vec<_>>();
     info!("Caller bounds: {:?}", clauses);
 
     let in_trait_decl = if is_trait { Some(did) } else { in_trait_decl };
@@ -148,7 +148,7 @@ pub(crate) fn get_clauses_with_origin<'tcx>(
     for_did: DefId,
     param_env: ty::ParamEnv<'tcx>,
 ) -> Vec<(ty::Clause<'tcx>, specs::TyParamOrigin)> {
-    let clauses = param_env.caller_bounds();
+    let clauses = param_env.caller_bounds().all_clauses(tcx).iter();
 
     // Determine whether we are declaring the scope of a trait method or trait impl method
     let in_trait_decl = tcx.trait_of_assoc(for_did);
@@ -158,10 +158,10 @@ pub(crate) fn get_clauses_with_origin<'tcx>(
     // determine the origin of this requirement below
     let surrounding_reqs = if let Some(trait_did) = in_trait_decl {
         let trait_param_env = tcx.param_env(trait_did);
-        Some(trait_param_env.caller_bounds().collect())
+        Some(trait_param_env.caller_bounds().all_clauses(tcx).iter().collect())
     } else if let Some(impl_did) = in_trait_impl {
         let impl_param_env = tcx.param_env(impl_did);
-        Some(impl_param_env.caller_bounds().collect())
+        Some(impl_param_env.caller_bounds().all_clauses(tcx).iter().collect())
     } else {
         None
     };
@@ -550,7 +550,7 @@ fn order_requirements<'tcx>(
 
 fn trait_get_deps(tcx: ty::TyCtxt<'_>, trait_did: DefId) -> Vec<DefId> {
     let param_env = tcx.param_env(trait_did);
-    let clauses = param_env.caller_bounds();
+    let clauses = param_env.caller_bounds().all_clauses(tcx).iter();
 
     let mut deps = Vec::new();
     for cl in clauses {

@@ -1897,6 +1897,12 @@ impl<'def, 'tcx: 'def> TX<'def, 'tcx> {
                 error::Message::UnsupportedType("RefinedRust does not support UnsafeBinder".to_owned()),
             ))),
 
+            ty::TyKind::View(..) => {
+                Err(TranslationError::ErrorReported(self.tcx.dcx().err(error::Message::UnsupportedType(
+                    "RefinedRust does not support view types".to_owned(),
+                ))))
+            },
+
             ty::TyKind::Coroutine(_, _)
             | ty::TyKind::CoroutineWitness(_, _)
             | ty::TyKind::CoroutineClosure(_, _) => {

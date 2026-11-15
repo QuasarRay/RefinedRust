@@ -61,6 +61,10 @@ where
                 (TyKind::Adt(a_def, a_args), TyKind::Adt(b_def, b_args)) => self
                     .cmp_def_id(a_def.did(), b_def.did())
                     .then_with(|| self.cmp_generic_args(a_args.as_slice(), b_args.as_slice())),
+                (TyKind::View(a_def, a_args, a_view), TyKind::View(b_def, b_args, b_view)) => self
+                    .cmp_def_id(a_def.did(), b_def.did())
+                    .then_with(|| self.cmp_generic_args(a_args.as_slice(), b_args.as_slice()))
+                    .then_with(|| self.cmp_ty(*a_view, *b_view)),
                 (TyKind::Foreign(a), TyKind::Foreign(b)) => self.cmp_def_id(*a, *b),
                 (TyKind::Array(a_ty, a_const), TyKind::Array(b_ty, b_const)) => {
                     self.cmp_ty(*a_ty, *b_ty).then_with(|| cmp_const(*a_const, *b_const))
@@ -266,6 +270,7 @@ fn ty_discriminant(ty: ty::Ty<'_>) -> u8 {
         TyKind::Infer(_) => 26,
         TyKind::Error(_) => 27,
         TyKind::UnsafeBinder(_) => 28,
+        TyKind::View(..) => 29,
     }
 }
 

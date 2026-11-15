@@ -7,25 +7,23 @@
 // https://github.com/rust-lang/rust/blob/master/src/test/run-make-fulldeps/obtain-borrowck/driver.rs
 
 use std::cell::RefCell;
-use std::mem;
-use std::env;
+use std::{env, mem};
 
 use analysis::abstract_interpretation::FixpointEngine as _;
 use analysis::domains::DefinitelyInitializedAnalysis;
 use rr_rustc_interface::attr_ir::{AttrArgs, AttrItem, AttrPath, Attribute};
 use rr_rustc_interface::borrowck::consumers::{self, BodyWithBorrowckFacts};
+use rr_rustc_interface::borrowck::provide;
 use rr_rustc_interface::data_structures::fx::FxHashMap;
+use rr_rustc_interface::driver::*;
 use rr_rustc_interface::hir::def_id::{DefId, LocalDefId};
 use rr_rustc_interface::interface::{Config, interface};
-use rr_rustc_interface::middle::query::Providers;
 use rr_rustc_interface::middle::queries::mir_borrowck::ProvidedValue;
+use rr_rustc_interface::middle::query::Providers;
 use rr_rustc_interface::middle::{ty, util};
 use rr_rustc_interface::polonius_engine::{Algorithm, Output};
 use rr_rustc_interface::session::{self, EarlyDiagCtxt, Session};
 use rr_rustc_interface::span;
-
-use rr_rustc_interface::driver::*;
-use rr_rustc_interface::borrowck::provide;
 
 struct OurCompilerCalls {
     args: Vec<String>,
@@ -48,7 +46,10 @@ fn get_attribute<'tcx>(
                 path: AttrPath { segments, .. },
                 args: AttrArgs::Empty,
                 ..
-            } if segments.len() == 2 && segments[0].as_str() == segment1 && segments[1].as_str() == segment2 => {
+            } if segments.len() == 2
+                && segments[0].as_str() == segment1
+                && segments[1].as_str() == segment2 =>
+            {
                 Some(normal_attr.as_ref())
             },
             _ => None,
@@ -57,6 +58,7 @@ fn get_attribute<'tcx>(
     })
 }
 
+#[expect(clippy::inline_modules)]
 mod mir_storage {
     use super::*;
 
@@ -103,8 +105,11 @@ mod mir_storage {
 
 #[expect(clippy::elidable_lifetime_names)]
 fn mir_borrowck<'tcx>(tcx: ty::TyCtxt<'tcx>, def_id: LocalDefId) -> ProvidedValue<'tcx> {
-    let bodies_with_facts =
-        consumers::get_bodies_with_borrowck_facts(tcx, def_id, consumers::ConsumerOptions::PoloniusOutputFacts);
+    let bodies_with_facts = consumers::get_bodies_with_borrowck_facts(
+        tcx,
+        def_id,
+        consumers::ConsumerOptions::PoloniusOutputFacts,
+    );
 
     #[expect(clippy::iter_over_hash_type)]
     for (did, body) in bodies_with_facts {
@@ -142,10 +147,14 @@ impl Callbacks for OurCompilerCalls {
 
         println!(
             "Analyzing file {} using {}...",
-            compiler.sess.io.input.file_name(&compiler.sess).display(span::RemapPathScopeComponents::MACRO),
+            compiler
+                .sess
+                .io
+                .input
+                .file_name(&compiler.sess)
+                .display(span::RemapPathScopeComponents::MACRO),
             abstract_domain
         );
-
 
         // collect all functions with attribute #[analyzer::run]
         let mut local_def_ids: Vec<_> = tcx
@@ -212,6 +221,9 @@ fn main() {
         }
     }
 
+    // Borrowck bodies are stored in thread-local storage and retrieved in after_analysis.
+    // Keep both callbacks on the same thread.
+    compiler_args.push("-Zthreads=1".to_owned());
     compiler_args.push("-Zpolonius".to_owned());
     compiler_args.push("-Zalways-encode-mir".to_owned());
     compiler_args.push("-Zcrate-attr=feature(register_tool)".to_owned());
