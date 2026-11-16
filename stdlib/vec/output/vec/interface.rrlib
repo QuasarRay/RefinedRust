@@ -194,7 +194,7 @@
       "path": [
         "alloc",
         "vec",
-        "from_elem"
+        "from_elem_global"
       ],
       "spec": "type_of_vec_from_elem",
       "trait_req_incl": "trait_incl_of_vec_from_elem"

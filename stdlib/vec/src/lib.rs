@@ -254,7 +254,7 @@ impl<T, A: Allocator> Vec<T, A> {
 }
 
 #[rr::only_spec]
-#[rr::export_as(alloc::vec::from_elem)]
+#[rr::export_as(alloc::vec::from_elem_global)]
 #[rr::requires("(size_of_array_in_bytes {st_of T} (2 * (Z.to_nat n)) ≤ MaxInt ISize)%Z")]
 #[rr::returns("replicate (Z.to_nat n) elem")]
 pub fn vec_from_elem<T: Clone>(elem: T, n: usize) -> Vec<T> {
