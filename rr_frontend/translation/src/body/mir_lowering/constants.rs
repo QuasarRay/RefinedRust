@@ -243,7 +243,8 @@ pub(crate) trait MirConstantTranslation<'def, 'tcx: 'def>: MirTranslationCtx<'de
             mir::Const::Val(val, ty) => self.translate_constant_value(*val, *ty),
             mir::Const::Unevaluated(c, ty) => {
                 // call const evaluation
-                let typing_env = ty::TypingEnv::post_analysis(self.tcx(), self.proc_def_id());
+                let typing_env =
+                    ty::TypingEnv::post_analysis_no_rigid_aliases(self.tcx(), self.proc_def_id());
                 match self.tcx().const_eval_resolve(typing_env, *c, span::DUMMY_SP) {
                     Ok(res) => self.translate_constant_value(res, *ty),
                     Err(e) => match e {

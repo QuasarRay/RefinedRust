@@ -102,7 +102,7 @@ impl<'def, 'tcx> LocalTX<'def, 'tcx> {
     }
 
     fn syntype_state<'a>(&self, scope: &'a mut FunctionState<'tcx, 'def>) -> STInner<'a, 'def, 'tcx> {
-        let typing_env = ty::TypingEnv::post_analysis(self.translator.tcx(), scope.did);
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(self.translator.tcx(), scope.did);
         STInner::SyntypeInFunction {
             state: scope,
             typing_env,
@@ -245,7 +245,10 @@ impl<'def, 'tcx> LocalTX<'def, 'tcx> {
         impl_args: ty::GenericArgs<'tcx>,
     ) -> Result<(), TranslationError> {
         let tcx = self.translator.tcx();
-        let mut folder = TyVarFolder::new(tcx, ty::TypingEnv::post_analysis(tcx, self.scope.borrow().did));
+        let mut folder = TyVarFolder::new(
+            tcx,
+            ty::TypingEnv::post_analysis_no_rigid_aliases(tcx, self.scope.borrow().did),
+        );
         for arg in impl_args {
             if let Some(ty) = arg.as_type() {
                 folder.fold_ty(ty);
@@ -302,7 +305,7 @@ impl<'def, 'tcx> LocalTX<'def, 'tcx> {
                 scope.generic_scope.trait_scope().lookup_trait_use(tcx, trait_did, trait_args.as_slice());
             let trait_use_ref = entry.trait_use;
 
-            let typing_env = ty::TypingEnv::post_analysis(tcx, scope.did);
+            let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(tcx, scope.did);
 
             // compute the instantiation of this trait use's params by unifying the args
             // this instantiation will be used as the instantiation hint in the function
@@ -411,7 +414,7 @@ impl<'def, 'tcx> LocalTX<'def, 'tcx> {
 
         // STEP 1: get all the regions and type variables appearing in the instantiation of generics
         let tcx = self.translator.tcx();
-        let typing_env = ty::TypingEnv::post_analysis(tcx, self.scope.borrow().did);
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(tcx, self.scope.borrow().did);
         let mut tyvar_folder = TyVarFolder::new(tcx, typing_env);
         let mut lft_folder = TyRegionCollectFolder::new(self.translator.tcx());
         // Closure input regions are instantiated through the Fn trait arguments. Only regions
@@ -664,7 +667,7 @@ pub(crate) fn normalize_in_function<'tcx, T>(
 where
     T: ty::TypeFoldable<ty::TyCtxt<'tcx>>,
 {
-    let typing_env = ty::TypingEnv::post_analysis(tcx, function_did);
+    let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(tcx, function_did);
     info!("Normalizing type {ty:?} in env {typing_env:?}");
 
     resolution::normalize_type(tcx, typing_env, ty).map_err(|e| {

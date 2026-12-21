@@ -878,7 +878,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
             info!("{i}\t{s:?}\t\t{span:?}");
             i += 1;
         }
-        let term = bb.terminator();
+        let term = &bb.terminator;
         let span = term.source_info.span;
         info!("{i}\t{term:?}\t\t{span:?}");
     }

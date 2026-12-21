@@ -55,49 +55,49 @@ where
         ty_discriminant(a).cmp(&ty_discriminant(b)).then_with(|| {
             use ty::TyKind;
             match (a.kind(), b.kind()) {
-                (TyKind::Int(a), TyKind::Int(b)) => a.cmp(b),
-                (TyKind::Uint(a), TyKind::Uint(b)) => a.cmp(b),
-                (TyKind::Float(a), TyKind::Float(b)) => a.cmp(b),
+                (TyKind::Int(a), TyKind::Int(b)) => a.cmp(&b),
+                (TyKind::Uint(a), TyKind::Uint(b)) => a.cmp(&b),
+                (TyKind::Float(a), TyKind::Float(b)) => a.cmp(&b),
                 (TyKind::Adt(a_def, a_args), TyKind::Adt(b_def, b_args)) => self
                     .cmp_def_id(a_def.did(), b_def.did())
                     .then_with(|| self.cmp_generic_args(a_args.as_slice(), b_args.as_slice())),
                 (TyKind::View(a_def, a_args, a_view), TyKind::View(b_def, b_args, b_view)) => self
                     .cmp_def_id(a_def.did(), b_def.did())
                     .then_with(|| self.cmp_generic_args(a_args.as_slice(), b_args.as_slice()))
-                    .then_with(|| self.cmp_ty(*a_view, *b_view)),
-                (TyKind::Foreign(a), TyKind::Foreign(b)) => self.cmp_def_id(*a, *b),
+                    .then_with(|| self.cmp_ty(a_view, b_view)),
+                (TyKind::Foreign(a), TyKind::Foreign(b)) => self.cmp_def_id(a, b),
                 (TyKind::Array(a_ty, a_const), TyKind::Array(b_ty, b_const)) => {
-                    self.cmp_ty(*a_ty, *b_ty).then_with(|| cmp_const(*a_const, *b_const))
+                    self.cmp_ty(a_ty, b_ty).then_with(|| cmp_const(a_const, b_const))
                 },
                 (TyKind::Pat(..), TyKind::Pat(..)) => unimplemented!("compare Pat"),
-                (TyKind::Slice(a), TyKind::Slice(b)) => self.cmp_ty(*a, *b),
+                (TyKind::Slice(a), TyKind::Slice(b)) => self.cmp_ty(a, b),
                 (TyKind::RawPtr(a_ty, a_mut), TyKind::RawPtr(b_ty, b_mut)) => {
-                    self.cmp_ty(*a_ty, *b_ty).then_with(|| a_mut.cmp(b_mut))
+                    self.cmp_ty(a_ty, b_ty).then_with(|| a_mut.cmp(&b_mut))
                 },
                 (TyKind::Ref(a_region, a_ty, a_mut), TyKind::Ref(b_region, b_ty, b_mut)) => {
-                    cmp_region(*a_region, *b_region)
-                        .then_with(|| self.cmp_ty(*a_ty, *b_ty).then_with(|| a_mut.cmp(b_mut)))
+                    cmp_region(a_region, b_region)
+                        .then_with(|| self.cmp_ty(a_ty, b_ty).then_with(|| a_mut.cmp(&b_mut)))
                 },
-                (TyKind::FnDef(a_def, a_args), TyKind::FnDef(b_def, b_args)) => self
-                    .cmp_def_id(*a_def, *b_def)
-                    .then_with(|| self.cmp_bound_generic_args(*a_args, *b_args)),
+                (TyKind::FnDef(a_def, a_args), TyKind::FnDef(b_def, b_args)) => {
+                    self.cmp_def_id(a_def, b_def).then_with(|| self.cmp_bound_generic_args(a_args, b_args))
+                },
                 (TyKind::FnPtr(..), TyKind::FnPtr(..)) => unimplemented!("compare FnPtr"),
                 (TyKind::Dynamic(..), TyKind::Dynamic(..)) => unimplemented!("compare Dynamic"),
                 (TyKind::Closure(a_def, a_args), TyKind::Closure(b_def, b_args))
                 | (TyKind::CoroutineClosure(a_def, a_args), TyKind::CoroutineClosure(b_def, b_args))
                 | (TyKind::Coroutine(a_def, a_args), TyKind::Coroutine(b_def, b_args))
                 | (TyKind::CoroutineWitness(a_def, a_args), TyKind::CoroutineWitness(b_def, b_args)) => self
-                    .cmp_def_id(*a_def, *b_def)
+                    .cmp_def_id(a_def, b_def)
                     .then_with(|| self.cmp_generic_args(a_args.as_slice(), b_args.as_slice())),
                 (TyKind::Tuple(a), TyKind::Tuple(b)) => a.iter().cmp_by(b.iter(), |a, b| self.cmp_ty(a, b)),
-                (TyKind::Alias(a_rigid, a), TyKind::Alias(b_rigid, b)) => is_rigid_variant(*a_rigid)
-                    .cmp(&is_rigid_variant(*b_rigid))
+                (TyKind::Alias(a_rigid, a), TyKind::Alias(b_rigid, b)) => is_rigid_variant(a_rigid)
+                    .cmp(&is_rigid_variant(b_rigid))
                     .then_with(|| alias_kind_variant(a.kind).cmp(&alias_kind_variant(b.kind)))
                     .then_with(|| self.cmp_def_id(alias_kind_def_id(a.kind), alias_kind_def_id(b.kind)))
                     .then_with(|| self.cmp_generic_args(a.args.as_slice(), b.args.as_slice())),
-                (TyKind::Param(a), TyKind::Param(b)) => a.cmp(b),
+                (TyKind::Param(a), TyKind::Param(b)) => a.cmp(&b),
                 (TyKind::Bound(a_kind, a_ty), TyKind::Bound(b_kind, b_ty)) => {
-                    cmp_bound_var_index_kind(*a_kind, *b_kind).then_with(|| a_ty.var.cmp(&b_ty.var))
+                    cmp_bound_var_index_kind(a_kind, b_kind).then_with(|| a_ty.var.cmp(&b_ty.var))
                 },
                 (TyKind::Placeholder(_), TyKind::Placeholder(_)) => unimplemented!("compare Placeholder"),
                 (TyKind::Infer(_), TyKind::Infer(_)) => unimplemented!("compare Infer"),
@@ -134,7 +134,7 @@ where
             match (a.kind(), b.kind()) {
                 (ty::GenericArgKind::Const(a), ty::GenericArgKind::Const(b)) => cmp_const(a, b),
                 (ty::GenericArgKind::Type(a), ty::GenericArgKind::Type(b)) => match (a.kind(), b.kind()) {
-                    (ty::TyKind::Param(a), ty::TyKind::Param(b)) => a.cmp(b),
+                    (ty::TyKind::Param(a), ty::TyKind::Param(b)) => a.cmp(&b),
                     (ty::TyKind::Param(_), _) => Ordering::Less,
                     (_, ty::TyKind::Param(_)) => Ordering::Greater,
                     _ => self.cmp_ty(a, b),

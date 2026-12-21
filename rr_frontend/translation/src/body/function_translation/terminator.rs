@@ -45,7 +45,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
             let data = &proc.dropck_mir().basic_blocks[bb];
             let result = if !data.is_cleanup {
                 false
-            } else if matches!(data.terminator().kind, mir::TerminatorKind::UnwindResume) {
+            } else if matches!(data.terminator.kind, mir::TerminatorKind::UnwindResume) {
                 true
             } else {
                 let successors = proc.successors(bb);
@@ -91,7 +91,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
             return false;
         };
 
-        target_did == *did
+        target_did == did
     }
 
     /// Check if a call goes to one of the panic entry points modeled by the built-in panic shim.
@@ -168,7 +168,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
                 format!("RefinedRust does currently not support discriminant accesses on non-enum types (got {:?})", ty),
             ))));
         };
-        let enum_use = self.generate_enum_use(*adt_def, *args)?;
+        let enum_use = self.generate_enum_use(adt_def, args)?;
         let els = enum_use.generate_raw_syn_type_term();
 
         let discriminant_acc = code::Expr::EnumDiscriminant {
@@ -270,7 +270,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
                     let self_ty = self.proc.ensure_region_type(self_ty, || {
                         format!("synthetic Drop::drop Self type at {loc:?}")
                     });
-                    let callable_ty = ty::Ty::new_fn_def(self.tcx, *did, ty::Binder::dummy([self_ty]));
+                    let callable_ty = ty::Ty::new_fn_def(self.tcx, did, ty::Binder::dummy([self_ty]));
                     let (func_expr, info) = self.translate_fn_def_use(callable_ty)?;
                     let Some(ExprInfo::Call(mut call_info)) = info else {
                         unreachable!("Logic error in drop call target translation");
@@ -435,7 +435,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
                 let mut stmt = self.translate_goto_like(&loc, *target)?;
 
                 let shape_ty = self.shape_type_of_place(place).ty;
-                let typing_env = ty::TypingEnv::post_analysis(self.tcx, self.proc.get_id());
+                let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(self.tcx, self.proc.get_id());
                 if self.tcx.needs_drop_raw(typing_env.as_query_input(shape_ty)) {
                     let dropped_ty = self.proc.region_type_of_place(place).ty;
                     let (func_expr, call_info) = self.register_use_drop_glue(dropped_ty)?;

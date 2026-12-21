@@ -23,7 +23,7 @@ use crate::base::OrderedDefId;
 /// expanded structurally, so pointer-backed containers such as `Box<T>` and `Vec<T>` naturally stop
 /// before reaching `T` once the walk gets to their pointer fields.
 pub(crate) fn collect_adt_layout_deps(tcx: ty::TyCtxt<'_>, adt_did: DefId) -> BTreeSet<OrderedDefId> {
-    let typing_env = ty::TypingEnv::post_analysis(tcx, adt_did);
+    let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(tcx, adt_did);
     let mut collector = Collector {
         tcx,
         typing_env,
@@ -34,7 +34,7 @@ pub(crate) fn collect_adt_layout_deps(tcx: ty::TyCtxt<'_>, adt_did: DefId) -> BT
     let adt = tcx.adt_def(adt_did);
     let root_ty = tcx.type_of(adt_did).instantiate_identity().skip_norm_wip();
     if let ty::TyKind::Adt(_, args) = root_ty.kind() {
-        collector.walk_adt_fields(adt, *args);
+        collector.walk_adt_fields(adt, args);
     }
 
     collector.deps
@@ -60,13 +60,13 @@ impl<'tcx> Collector<'tcx> {
         match ty.kind() {
             ty::TyKind::Adt(adt, args) => {
                 self.deps.insert(OrderedDefId::new(self.tcx, adt.did()));
-                self.walk_adt_fields(*adt, *args);
+                self.walk_adt_fields(adt, args);
             },
 
-            ty::TyKind::Array(ty, _) => self.walk_ty(*ty),
+            ty::TyKind::Array(ty, _) => self.walk_ty(ty),
 
             ty::TyKind::Tuple(args) => {
-                for ty in *args {
+                for ty in args {
                     self.walk_ty(ty);
                 }
             },

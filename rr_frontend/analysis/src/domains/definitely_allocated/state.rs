@@ -84,7 +84,7 @@ impl DefinitelyAllocatedState<'_, '_> {
         location: mir::Location,
     ) -> Result<Vec<(mir::BasicBlock, Self)>, AnalysisError> {
         let mut res_vec = Vec::new();
-        let terminator = self.mir[location.block].terminator();
+        let terminator = &self.mir[location.block].terminator;
         for bb in terminator.successors() {
             res_vec.push((bb, self.clone()));
         }

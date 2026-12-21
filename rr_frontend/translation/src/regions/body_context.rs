@@ -84,7 +84,7 @@ impl<'a, 'tcx: 'a> BodyRegionContext<'a, 'tcx> {
         );
 
         // Now unify the two signatures.
-        let typing_env = ty::TypingEnv::post_analysis(tcx, of_did);
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(tcx, of_did);
         let mut unifier = RegionUnifier::new(tcx, typing_env);
         // Since we cannot reliably normalize here without erasing regions, ignore aliases for now.
         unifier.ignore_aliases();

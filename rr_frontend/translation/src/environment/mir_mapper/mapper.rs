@@ -198,13 +198,13 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
             let mir::TerminatorKind::Drop {
                 place: source_place,
                 ..
-            } = self.bc.basic_blocks[bb_s].terminator().kind
+            } = self.bc.basic_blocks[bb_s].terminator.kind
             else {
                 continue;
             };
             let source_place = Self::normalize_source_place(source_place);
 
-            let mir::TerminatorKind::Call { func, args, .. } = &self.de.basic_blocks[bb_t].terminator().kind
+            let mir::TerminatorKind::Call { func, args, .. } = &self.de.basic_blocks[bb_t].terminator.kind
             else {
                 continue;
             };
@@ -355,10 +355,10 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
     /// not, we return `None` and leave the mapping boundary to fail loudly.
     fn point_phase_for_inserted_block_start(&self, bb_t: BasicBlock) -> Option<PointPhase> {
         let mut phase = None;
-        let target_term = self.de.basic_blocks[bb_t].terminator();
+        let target_term = &self.de.basic_blocks[bb_t].terminator;
 
         for (pred_t, data_t) in self.de.basic_blocks.iter_enumerated() {
-            if !terminator_targets(data_t.terminator()).contains(&bb_t) {
+            if !terminator_targets(&data_t.terminator).contains(&bb_t) {
                 continue;
             }
 
@@ -375,11 +375,10 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
                     | PointPhase::PostEffect(source) => source,
                 })
             })?;
-            let source_term = self.bc.basic_blocks[pred_loc_s.0].terminator();
+            let source_term = &self.bc.basic_blocks[pred_loc_s.0].terminator;
             let candidate = if let Some(phase @ PointPhase::PostEffect(_)) = inherited_phase {
                 phase
-            } else if let Some(succ_source) =
-                matching_source_successor(data_t.terminator(), bb_t, source_term)
+            } else if let Some(succ_source) = matching_source_successor(&data_t.terminator, bb_t, source_term)
             {
                 let source = if let Some(matched) =
                     self.find_matching_source_terminator_from(succ_source, target_term)
@@ -390,7 +389,7 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
                     (succ_source, 0)
                 };
                 PointPhase::PreEffect(source)
-            } else if data_t.terminator().unwind().copied().and_then(unwind_target) == Some(bb_t)
+            } else if data_t.terminator.unwind().copied().and_then(unwind_target) == Some(bb_t)
                 && source_term.unwind().copied().and_then(unwind_target).is_none()
             {
                 PointPhase::PostEffect(pred_loc_s)
@@ -419,7 +418,7 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
         // branches are deliberately not guessed here.
         let mut current = start;
         for _ in 0..self.bc.basic_blocks.len() {
-            let source = self.bc.basic_blocks[current].terminator();
+            let source = &self.bc.basic_blocks[current].terminator;
             if self.terminator_shape_equiv(target, source) {
                 return Some(current);
             }
@@ -533,8 +532,8 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
         let dt = &self.de.basic_blocks[bb_t];
         let ds = &self.bc.basic_blocks[bb_s];
 
-        let tt = dt.terminator();
-        let ts = ds.terminator();
+        let tt = &dt.terminator;
+        let ts = &ds.terminator;
         let loc_t = (bb_t, dt.statements.len());
 
         if self.terminator_shape_equiv(tt, ts) {
@@ -579,7 +578,7 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
         }
 
         if let Some(source_loc) = self.source_terminator_after_previous_mapped_statement(bb_t, loc_t.1) {
-            let source_term = self.bc.basic_blocks[source_loc.0].terminator();
+            let source_term = &self.bc.basic_blocks[source_loc.0].terminator;
             if self.terminator_shape_equiv(tt, source_term) {
                 self.mark_origin(loc_t, Origin::FoldedFrom(source_loc));
                 self.recurse_direct(tt, source_term);
@@ -713,7 +712,7 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
             | mir::TerminatorKind::FalseUnwind {
                 real_target: target,
                 ..
-            }) = data.terminator().kind
+            }) = data.terminator.kind
             else {
                 break;
             };
@@ -727,11 +726,11 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
 
     /// Try to align a borrowck `Drop` rewritten into a drop-flag dispatch.
     fn try_align_rewritten_drop(&mut self, bb_t: BasicBlock, bb_s: BasicBlock) -> bool {
-        let tt = self.de.basic_blocks[bb_t].terminator();
+        let tt = &self.de.basic_blocks[bb_t].terminator;
         let mut cur_s = bb_s;
 
         for _ in 0..self.bc.basic_blocks.len() {
-            let ts = self.bc.basic_blocks[cur_s].terminator();
+            let ts = &self.bc.basic_blocks[cur_s].terminator;
             let Some(source_place) = self.source_drop_place(ts) else {
                 return false;
             };
@@ -824,7 +823,7 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
                 target: ret_t,
                 unwind: unwind_t,
                 ..
-            } = self.de.basic_blocks[drop_bb].terminator().kind
+            } = self.de.basic_blocks[drop_bb].terminator.kind
         {
             self.align_blocks(skip_bb, ret_s);
             self.align_blocks(ret_t, ret_s);
@@ -846,7 +845,7 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
             target: target_s,
             unwind: unwind_s,
             ..
-        } = ds.terminator().kind
+        } = ds.terminator.kind
         else {
             return false;
         };
@@ -859,7 +858,7 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
             target: target_t,
             unwind: unwind_t,
             ..
-        } = &dt.terminator().kind
+        } = &dt.terminator.kind
         else {
             return false;
         };
@@ -1016,7 +1015,7 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
             destination,
             target: Some(_),
             ..
-        } = &self.bc.basic_blocks[bb_s].terminator().kind
+        } = &self.bc.basic_blocks[bb_s].terminator.kind
         else {
             return None;
         };
@@ -1061,7 +1060,7 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
 
         let mir::TerminatorKind::Goto {
             target: target_t, ..
-        } = dt.terminator().kind
+        } = dt.terminator.kind
         else {
             return false;
         };
@@ -1069,7 +1068,7 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
             func,
             target: Some(target_s),
             ..
-        } = &ds.terminator().kind
+        } = &ds.terminator.kind
         else {
             return false;
         };
@@ -1148,13 +1147,13 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
 
     /// Try to align a target terminator with a later folded source terminator.
     fn try_align_folded_source_terminator(&mut self, bb_t: BasicBlock, bb_s: BasicBlock) -> bool {
-        let tt = self.de.basic_blocks[bb_t].terminator();
+        let tt = &self.de.basic_blocks[bb_t].terminator;
         let loc_t = (bb_t, self.de.basic_blocks[bb_t].statements.len());
         let mut cur_s = bb_s;
 
         for _ in 0..self.bc.basic_blocks.len() {
             let ds = &self.bc.basic_blocks[cur_s];
-            let ts = ds.terminator();
+            let ts = &ds.terminator;
             if self.terminator_shape_equiv(tt, ts) {
                 let origin = self.source_chain_origin(bb_s, cur_s);
                 self.mark_origin(loc_t, origin);
@@ -1175,7 +1174,7 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
                 _ => return false,
             };
 
-            let next_ts = self.bc.basic_blocks[next_s].terminator();
+            let next_ts = &self.bc.basic_blocks[next_s].terminator;
             if self.terminator_shape_equiv(tt, next_ts) {
                 cur_s = next_s;
                 continue;
@@ -1327,7 +1326,7 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
         let mut current = start_bb;
 
         for _ in 0..self.bc.basic_blocks.len() {
-            let term = self.bc.basic_blocks[current].terminator();
+            let term = &self.bc.basic_blocks[current].terminator;
             let next = match &term.kind {
                 mir::TerminatorKind::Drop {
                     place,
@@ -1358,7 +1357,7 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
             };
 
             if !self.has_single_source_predecessor(next) {
-                let next_term = self.bc.basic_blocks[next].terminator();
+                let next_term = &self.bc.basic_blocks[next].terminator;
                 if let mir::TerminatorKind::Drop { place, .. } = &next_term.kind {
                     let source_place = Self::normalize_source_place(*place);
                     if same_or_subplace(&source_place, target_root_place) {
@@ -1382,7 +1381,7 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
             return OpenDropNode::Unsupported;
         }
 
-        match &data.terminator().kind {
+        match &data.terminator.kind {
             mir::TerminatorKind::Goto { target, .. } => OpenDropNode::LinearGoto { target: *target },
             mir::TerminatorKind::SwitchInt { discr, targets } => {
                 let local = match discr {
@@ -1471,13 +1470,13 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
 
     /// Try to align a target goto for a source drop proven unnecessary.
     fn try_align_eliminated_source_drop(&mut self, bb_t: BasicBlock, bb_s: BasicBlock) -> bool {
-        let tt = self.de.basic_blocks[bb_t].terminator();
+        let tt = &self.de.basic_blocks[bb_t].terminator;
         let loc_t = (bb_t, self.de.basic_blocks[bb_t].statements.len());
         let mut cur_s = bb_s;
 
         for _ in 0..self.bc.basic_blocks.len() {
             let ds = &self.bc.basic_blocks[cur_s];
-            let ts = ds.terminator();
+            let ts = &ds.terminator;
 
             if self.terminator_shape_equiv(tt, ts) {
                 let origin = self.source_chain_origin(bb_s, cur_s);
@@ -1562,7 +1561,7 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
 
         data_t.statements.is_empty()
             && data_s.statements.is_empty()
-            && self.terminator_shape_equiv(data_t.terminator(), data_s.terminator())
+            && self.terminator_shape_equiv(&data_t.terminator, &data_s.terminator)
     }
 
     /// Parse a target drop-flag switch and collect related administrative statements.
@@ -1637,7 +1636,7 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
 
     /// Check whether a target block drops the requested source place.
     fn is_drop_block_for_place(&self, bb: BasicBlock, source_place: &NormalizedPlace) -> bool {
-        let term = self.de.basic_blocks[bb].terminator();
+        let term = &self.de.basic_blocks[bb].terminator;
         let mir::TerminatorKind::Drop { place, .. } = &term.kind else {
             return false;
         };
@@ -1685,7 +1684,7 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
 
     /// Return the normal successor when it has no other source predecessors.
     fn single_linear_successor(&self, bb: BasicBlock) -> Option<BasicBlock> {
-        let succ = normal_successor(self.bc.basic_blocks[bb].terminator())?;
+        let succ = normal_successor(&self.bc.basic_blocks[bb].terminator)?;
         self.has_single_source_predecessor(succ).then_some(succ)
     }
 
@@ -1710,8 +1709,8 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
     fn try_align_eliminated_cleanup_call(&mut self, bb_t: BasicBlock, bb_s: BasicBlock) -> bool {
         let dt = &self.de.basic_blocks[bb_t];
         let ds = &self.bc.basic_blocks[bb_s];
-        let tt = dt.terminator();
-        let ts = ds.terminator();
+        let tt = &dt.terminator;
+        let ts = &ds.terminator;
 
         let (
             mir::TerminatorKind::Call {
@@ -1762,8 +1761,8 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
     fn try_align_diverging_call(&mut self, bb_t: BasicBlock, bb_s: BasicBlock) -> bool {
         let dt = &self.de.basic_blocks[bb_t];
         let ds = &self.bc.basic_blocks[bb_s];
-        let tt = dt.terminator();
-        let ts = ds.terminator();
+        let tt = &dt.terminator;
+        let ts = &ds.terminator;
 
         let (
             mir::TerminatorKind::Call {
@@ -1803,6 +1802,6 @@ impl<'a, 'tcx> Mapper<'a, 'tcx> {
     /// Check whether a source block is an empty unwind-resume block.
     fn is_unwind_resume_block(&self, bb: BasicBlock) -> bool {
         self.bc.basic_blocks[bb].statements.is_empty()
-            && matches!(self.bc.basic_blocks[bb].terminator().kind, mir::TerminatorKind::UnwindResume)
+            && matches!(self.bc.basic_blocks[bb].terminator.kind, mir::TerminatorKind::UnwindResume)
     }
 }

@@ -37,7 +37,7 @@ fn expand_struct_place<'tcx>(
             for (index, field_def) in variant.fields.iter().enumerate() {
                 if Some(index) != without_field {
                     let field_place =
-                        tcx.mk_place_field(place, index.into(), field_def.ty(tcx, *substs).skip_norm_wip());
+                        tcx.mk_place_field(place, index.into(), field_def.ty(tcx, substs).skip_norm_wip());
                     places.push(field_place);
                 }
             }
@@ -136,6 +136,9 @@ fn expand_one_level<'tcx>(
         | mir::ProjectionElem::Downcast(..)
         | mir::ProjectionElem::UnwrapUnsafeBinder(..)
         | mir::ProjectionElem::OpaqueCast(..) => vec![],
+        mir::ProjectionElem::Wrap(_) | mir::ProjectionElem::View(_) => {
+            unimplemented!("expand wrapper/view projections")
+        },
     };
     (new_current_place, other_places)
 }
@@ -189,6 +192,8 @@ const fn place_elem_variant(a: &mir::PlaceElem<'_>) -> u8 {
         mir::ProjectionElem::OpaqueCast(_) => 6,
         mir::ProjectionElem::UnwrapUnsafeBinder(_) => 7,
         mir::ProjectionElem::PhantomDeref => 8,
+        mir::ProjectionElem::Wrap(_) => 9,
+        mir::ProjectionElem::View(_) => 10,
     }
 }
 
@@ -229,6 +234,10 @@ fn cmp_place_elem<'tcx>(tcx: ty::TyCtxt<'tcx>, a: mir::PlaceElem<'tcx>, b: mir::
         | (mir::ProjectionElem::UnwrapUnsafeBinder(ty1), mir::ProjectionElem::UnwrapUnsafeBinder(ty2)) => {
             stable_comparator(tcx).cmp_ty(ty1, ty2)
         },
+        (mir::ProjectionElem::Wrap(a), mir::ProjectionElem::Wrap(b)) => match (a, b) {
+            (mir::PlaceWrapperTy::MaybeDangling, mir::PlaceWrapperTy::MaybeDangling) => Ordering::Equal,
+        },
+        (mir::ProjectionElem::View(a), mir::ProjectionElem::View(b)) => a.iter().cmp(b.iter()),
         (_, _) => {
             unreachable!();
         },

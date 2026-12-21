@@ -57,7 +57,7 @@ pub(crate) fn get_trait_requirements_with_origin<'tcx>(
     did: DefId,
 ) -> Result<Vec<TraitReqMeta<'tcx>>, TranslationError> {
     trace!("Enter get_trait_requirements_with_origin for did={did:?}");
-    let typing_env: ty::TypingEnv<'tcx> = ty::TypingEnv::post_analysis(tcx, did);
+    let typing_env: ty::TypingEnv<'tcx> = ty::TypingEnv::post_analysis_no_rigid_aliases(tcx, did);
 
     // Are we declaring the scope of a trait?
     let is_trait = tcx.is_trait(did);
@@ -148,7 +148,7 @@ pub(crate) fn get_clauses_with_origin<'tcx>(
     for_did: DefId,
     param_env: ty::ParamEnv<'tcx>,
 ) -> Vec<(ty::Clause<'tcx>, specs::TyParamOrigin)> {
-    let clauses = param_env.caller_bounds().all_clauses(tcx).iter();
+    let clauses = param_env.caller_bounds().all_clauses_interned(tcx).iter();
 
     // Determine whether we are declaring the scope of a trait method or trait impl method
     let in_trait_decl = tcx.trait_of_assoc(for_did);
@@ -158,10 +158,10 @@ pub(crate) fn get_clauses_with_origin<'tcx>(
     // determine the origin of this requirement below
     let surrounding_reqs = if let Some(trait_did) = in_trait_decl {
         let trait_param_env = tcx.param_env(trait_did);
-        Some(trait_param_env.caller_bounds().all_clauses(tcx).iter().collect())
+        Some(trait_param_env.caller_bounds().all_clauses_interned(tcx).iter().collect())
     } else if let Some(impl_did) = in_trait_impl {
         let impl_param_env = tcx.param_env(impl_did);
-        Some(impl_param_env.caller_bounds().all_clauses(tcx).iter().collect())
+        Some(impl_param_env.caller_bounds().all_clauses_interned(tcx).iter().collect())
     } else {
         None
     };
@@ -295,7 +295,7 @@ fn instantiated_trait_clauses<'tcx>(
         clauses.extend(
             ty::elaborate::supertraits(tcx, binders.rebind(trait_ref))
                 .skip(1)
-                .map(|supertrait| (supertrait.upcast(tcx), false)),
+                .map(|supertrait| (supertrait.skip_norm_wip().upcast(tcx), false)),
         );
     }
 
@@ -329,11 +329,11 @@ impl<'tcx> ty::TypeFolder<ty::TyCtxt<'tcx>> for ProjectionEqualityFolder<'_, 'tc
         let ty::AliasTyKind::Projection { def_id } = alias.kind else {
             return ty;
         };
-        if self.active.contains(alias) {
+        if self.active.contains(&alias) {
             return ty;
         }
 
-        self.active.push(*alias);
+        self.active.push(alias);
         let replacement = (0..self.equalities.len()).find_map(|idx| {
             let (projection_did, args, replacement) = self.equalities[idx];
             let args = args.fold_with(self);
@@ -554,8 +554,7 @@ fn trait_get_deps(tcx: ty::TyCtxt<'_>, trait_did: DefId) -> Vec<DefId> {
 
     let mut deps = Vec::new();
     for cl in clauses {
-        let cl_kind = cl.kind();
-        let cl_kind = cl_kind.skip_binder();
+        let cl_kind = cl.skip_binder();
 
         // only look for trait predicates for now
         if let ty::ClauseKind::Trait(trait_pred) = cl_kind {

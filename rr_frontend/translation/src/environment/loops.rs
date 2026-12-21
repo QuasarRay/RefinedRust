@@ -209,7 +209,7 @@ impl ProcedureLoops {
                 debug_assert!(border.contains(&curr_bb));
 
                 // Decide if this block has an exit edge
-                let term = mir[curr_bb].terminator();
+                let term = &mir[curr_bb].terminator;
                 let is_switch_int = matches!(term.kind, mir::TerminatorKind::SwitchInt { .. });
                 let has_exit_edge =
                     real_edges.successors(curr_bb).iter().any(|&bb| get_loop_depth(bb) < loop_head_depth);

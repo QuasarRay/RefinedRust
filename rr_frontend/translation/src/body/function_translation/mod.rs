@@ -173,7 +173,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
 
             // check if the type is of a spec fn -- in this case, we can skip this temporary
             if let ty::TyKind::Closure(id, _) = ty.kind()
-                && procedure_registry.lookup_function_mode(*id).is_some_and(procedures::Mode::is_ignore)
+                && procedure_registry.lookup_function_mode(id).is_some_and(procedures::Mode::is_ignore)
             {
                 // this is a spec fn
                 info!("skipping local which has specfn closure type: {:?}", local);
@@ -215,7 +215,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
         })?;
 
         // add lifetime parameters to the map
-        let typing_env = ty::TypingEnv::post_analysis(tcx, proc.get_id());
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(tcx, proc.get_id());
         let initial_annotation_stmts = annotations.prepare_initial_universal_arg_annotation_stmts(
             &ty_translator,
             typing_env,
@@ -542,8 +542,8 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
             return Ok(None);
         };
 
-        let mode = self.procedure_registry().lookup_function_mode(*did);
-        let res = mode.and_then(|m| m.is_ignore().then_some(*did));
+        let mode = self.procedure_registry().lookup_function_mode(did);
+        let res = mode.and_then(|m| m.is_ignore().then_some(did));
 
         trace!("is_spec_closure_local: found closure {res:?} with mode {mode:?}");
 

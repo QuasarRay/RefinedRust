@@ -123,6 +123,6 @@ pub(super) fn describe_location(body: &Body<'_>, bb: BasicBlock, idx: usize) -> 
     if idx < data.statements.len() {
         format!("{:?}", data.statements[idx].kind)
     } else {
-        format!("{:?}", data.terminator().kind)
+        format!("{:?}", data.terminator.kind)
     }
 }

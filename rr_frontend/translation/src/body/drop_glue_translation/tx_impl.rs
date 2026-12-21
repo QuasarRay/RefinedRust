@@ -119,11 +119,11 @@ impl<'tcx> ty::TypeFolder<ty::TyCtxt<'tcx>> for DropGlueGenericCollector<'tcx> {
     fn fold_ty(&mut self, t: ty::Ty<'tcx>) -> ty::Ty<'tcx> {
         match t.kind() {
             ty::TyKind::Param(param) => {
-                self.tyvars.insert(*param);
+                self.tyvars.insert(param);
                 t
             },
             ty::TyKind::Alias(_, alias_ty) if matches!(alias_ty.kind, ty::AliasTyKind::Projection { .. }) => {
-                self.projections.insert(*alias_ty);
+                self.projections.insert(alias_ty);
                 t.super_fold_with(self)
             },
             _ => t.super_fold_with(self),
@@ -192,7 +192,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> DropGlueTX<'a, 'def, 'tcx> {
             })?;
             let spec_term = code::UsedProcedureSpec::Literal(meta.get_spec_name().to_owned());
             let loc_name = format!("{}_loc", types::mangle_name_with_tys(meta.get_name(), key.as_slice()));
-            let typing_env = ty::TypingEnv::post_analysis(self.tcx, self.adt_did);
+            let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(self.tcx, self.adt_did);
             let syntypes = get_arg_syntypes_for_procedure_call(
                 self.tcx,
                 self.ty_translator,
@@ -235,15 +235,15 @@ impl<'a, 'def: 'a, 'tcx: 'def> DropGlueTX<'a, 'def, 'tcx> {
         };
         let args = args.no_bound_vars().expect("drop-call FnDef arguments must not contain bound variables");
 
-        let Some(_) = self.tcx.trait_of_assoc(*defid) else {
+        let Some(_) = self.tcx.trait_of_assoc(defid) else {
             return Err(TranslationError::ErrorReported(self.tcx.dcx().err(Message::UnsupportedFeature(
                 format!("drop-glue Call terminator only supports destructor trait calls, got {defid:?}"),
             ))));
         };
 
-        let typing_env = ty::TypingEnv::post_analysis(self.tcx, self.adt_did);
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(self.tcx, self.adt_did);
         let Some(resolved) =
-            resolution::resolve_assoc_item(self.tcx, typing_env, *defid, args, ty::Binder::dummy(()))
+            resolution::resolve_assoc_item(self.tcx, typing_env, defid, args, ty::Binder::dummy(()))
         else {
             return Err(TranslationError::ErrorReported(self.tcx.dcx().err(Message::TraitResolution(
                 format!("Could not resolve drop-glue destructor trait call {defid:?}"),

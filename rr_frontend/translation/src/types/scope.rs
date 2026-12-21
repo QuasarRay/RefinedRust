@@ -75,7 +75,7 @@ impl<'tcx> ty::TypeFolder<ty::TyCtxt<'tcx>> for RegionOccurrenceCollector<'tcx> 
     fn fold_ty(&mut self, t: ty::Ty<'tcx>) -> ty::Ty<'tcx> {
         let t = t.super_fold_with(self);
         match t.kind() {
-            ty::TyKind::Alias(_, alias) => ty::Ty::new_alias(self.tcx, ty::IsRigid::No, *alias),
+            ty::TyKind::Alias(_, alias) => ty::Ty::new_alias(self.tcx, ty::IsRigid::No, alias),
             _ => t,
         }
     }
@@ -160,7 +160,7 @@ impl<'tcx> ty::TypeFolder<ty::TyCtxt<'tcx>> for GenericKeyFolder<'tcx> {
         let ty = t.super_fold_with(self);
         match ty.kind() {
             // `skip_norm_wip` changes this marker while preserving the same projection.
-            ty::TyKind::Alias(_, alias) => ty::Ty::new_alias(self.tcx, ty::IsRigid::No, *alias),
+            ty::TyKind::Alias(_, alias) => ty::Ty::new_alias(self.tcx, ty::IsRigid::No, alias),
             _ => ty,
         }
     }
@@ -471,7 +471,7 @@ impl<'tcx, 'def> Params<'tcx, 'def> {
                 let name = strip_coq_ident(x.name.as_str());
 
                 let lit = if let Some(of_did) = with_origin {
-                    let origin = Self::determine_origin_of_param(of_did, tcx, *x);
+                    let origin = Self::determine_origin_of_param(of_did, tcx, x);
                     specs::LiteralTyParam::new_with_origin(&name, origin)
                 } else {
                     specs::LiteralTyParam::new(&name)
@@ -704,7 +704,7 @@ impl<'tcx, 'def> Params<'tcx, 'def> {
         trait_registry: &registry::TR<'tcx, 'def>,
         requirements: &[requirements::TraitReqMeta<'tcx>],
     ) -> Result<(), TranslationError> {
-        let typing_env = ty::TypingEnv::post_analysis(tcx, did);
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(tcx, did);
         let is_trait = tcx.is_trait(did);
 
         // Pre-register in dependency order so every dependency and cycle edge can resolve a cell.
@@ -920,7 +920,7 @@ impl<'tcx, 'def> Params<'tcx, 'def> {
         trait_registry: &registry::TR<'tcx, 'def>,
     ) -> Result<(), TranslationError> {
         trace!("Enter add_param_env for did = {did:?}");
-        let typing_env = ty::TypingEnv::post_analysis(tcx, did);
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(tcx, did);
         let requirements = requirements::get_trait_requirements_with_origin(tcx, did)?;
 
         self.add_lifetime_constraints(did, tcx, typing_env, type_translator)?;

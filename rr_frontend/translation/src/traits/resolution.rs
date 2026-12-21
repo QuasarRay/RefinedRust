@@ -308,7 +308,7 @@ pub(crate) fn resolve_trait<'tcx>(
             trait_selection::traits::ImplSource::Param(_) => Some((did, substs, TraitResolutionKind::Param)),
             trait_selection::traits::ImplSource::Builtin(impl_source, _) => {
                 trace!("resolve_trait: found Builtin {impl_source:?}");
-                match *substs[0].as_type().unwrap().kind() {
+                match substs[0].as_type().unwrap().kind() {
                     // try to get the body
                     ty::Closure(closure_def_id, closure_substs) => {
                         Some((closure_def_id, closure_substs, TraitResolutionKind::Closure))
@@ -442,7 +442,7 @@ pub(crate) fn resolve_assoc_item<'tcx>(
         // the 0-th parameter should be self
         // if this is a closure, we want to call that closure
         {
-            match *substs[0].as_type().unwrap().kind() {
+            match substs[0].as_type().unwrap().kind() {
                 // try to get the body
                 ty::Closure(closure_def_id, closure_substs) => Some(ResolvedAssocItem {
                     callable_did: closure_def_id,

@@ -4,6 +4,7 @@
 // If a copy of the BSD-3-clause license was not distributed with this
 // file, You can obtain one at https://opensource.org/license/bsd-3-clause/.
 
+use rr_rustc_interface::abi::FieldIdx;
 use rr_rustc_interface::data_structures::fx::FxHashMap;
 use rr_rustc_interface::hir::def_id::DefId;
 use rr_rustc_interface::middle::mir::{self, BasicBlock, Body};
@@ -39,7 +40,7 @@ pub(super) fn insert_point_mapping(
 pub(super) fn compute_predecessors(body: &Body<'_>) -> FxHashMap<BasicBlock, Vec<BasicBlock>> {
     let mut predecessors: FxHashMap<_, Vec<_>> = FxHashMap::default();
     for (bb, data) in body.basic_blocks.iter_enumerated() {
-        for succ in real_targets(data.terminator()) {
+        for succ in real_targets(&data.terminator) {
             predecessors.entry(succ).or_default().push(bb);
         }
     }
@@ -160,7 +161,7 @@ pub(super) fn const_fn_def_id(constant: &mir::ConstOperand<'_>) -> Option<DefId>
         return None;
     };
 
-    Some(*did)
+    Some(did)
 }
 
 /// Compare cast kinds while allowing drop-elaboration pointer-coercion rewrites.
@@ -212,10 +213,14 @@ pub(super) fn aggregate_kind_equiv<'tcx>(
 }
 
 /// Convert a MIR place projection element to its normalized representation.
-pub(super) const fn normalize_projection_elem(elem: mir::PlaceElem<'_>) -> NormalizedPlaceElem {
+pub(super) fn normalize_projection_elem(elem: mir::PlaceElem<'_>) -> NormalizedPlaceElem {
     match elem {
         mir::ProjectionElem::Deref => NormalizedPlaceElem::Deref,
         mir::ProjectionElem::PhantomDeref => NormalizedPlaceElem::PhantomDeref,
+        mir::ProjectionElem::Wrap(wrapper) => NormalizedPlaceElem::Wrap(wrapper),
+        mir::ProjectionElem::View(fields) => {
+            NormalizedPlaceElem::View(fields.iter().map(FieldIdx::as_usize).collect())
+        },
         mir::ProjectionElem::Field(field, _) => NormalizedPlaceElem::Field(field.as_usize()),
         mir::ProjectionElem::Index(local) => NormalizedPlaceElem::Index(local),
         mir::ProjectionElem::ConstantIndex {

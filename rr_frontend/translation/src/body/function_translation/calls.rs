@@ -80,7 +80,7 @@ pub(crate) fn get_arg_syntypes_for_procedure_call<'tcx, 'def>(
             assert_eq!(tupled_inputs.len(), 1);
             let input_tuple_ty = tupled_inputs[0];
             if let ty::TyKind::Tuple(args) = input_tuple_ty.kind() {
-                for ty in *args {
+                for ty in args {
                     let st = ty_translator.translate_type_to_syn_type(ty, &mut dummy_state)?;
                     syntypes.push(st);
                 }
@@ -337,7 +337,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
 
             let syntypes = {
                 let scope = self.ty_translator.scope.borrow();
-                let typing_env = ty::TypingEnv::post_analysis(tcx, scope.did);
+                let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(tcx, scope.did);
                 get_arg_syntypes_for_procedure_call(
                     tcx,
                     self.ty_translator.translator,
@@ -518,7 +518,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
             // TODO: should we use ty_params or method_params?
             let syntypes = {
                 let scope = self.ty_translator.scope.borrow();
-                let typing_env = ty::TypingEnv::post_analysis(tcx, scope.did);
+                let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(tcx, scope.did);
                 get_arg_syntypes_for_procedure_call(
                     tcx,
                     self.ty_translator.translator,
@@ -767,7 +767,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
 
             let syntypes = {
                 let scope = self.ty_translator.scope.borrow();
-                let typing_env = ty::TypingEnv::post_analysis(self.tcx, scope.did);
+                let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(self.tcx, scope.did);
                 get_arg_syntypes_for_procedure_call(
                     self.tcx,
                     self.ty_translator.translator,
@@ -834,20 +834,20 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
         };
         let params = params.no_bound_vars().expect("called FnDef arguments must not contain bound variables");
 
-        let current_typing_env = ty::TypingEnv::post_analysis(self.tcx, self.proc.get_id());
+        let current_typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(self.tcx, self.proc.get_id());
 
         // Check whether we are calling into a trait method.
         // This works since we did not resolve concrete instances, so this is always an abstract
         // reference to the trait.
-        let calling_trait = self.tcx.trait_of_assoc(*defid);
+        let calling_trait = self.tcx.trait_of_assoc(defid);
 
         // Check whether we are calling a plain function or a trait method
         let Some(_) = calling_trait else {
             // resolve the trait requirements
-            let trait_spec_terms = self.resolve_trait_requirements_of_call(*defid, params, true)?;
+            let trait_spec_terms = self.resolve_trait_requirements_of_call(defid, params, true)?;
 
             // track that we are using this function and generate the Coq location name
-            return self.register_use_procedure(*defid, params, trait_spec_terms);
+            return self.register_use_procedure(defid, params, trait_spec_terms);
         };
 
         // Otherwise, we are calling a trait method
@@ -855,7 +855,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
         let Some(resolved) = resolution::resolve_assoc_item(
             self.tcx,
             current_typing_env,
-            *defid,
+            defid,
             params,
             ty::Binder::dummy(()),
         ) else {
@@ -884,7 +884,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
                     self.resolve_trait_requirements_of_call(resolved_did, resolved_params, true)?;
 
                 self.register_use_realized_trait_method(
-                    *defid,
+                    defid,
                     params,
                     resolved_did,
                     resolved_params,
@@ -904,7 +904,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
                 // In this case, we have already applied it to the spec attribute
 
                 // resolve the trait requirements
-                let trait_spec_terms = self.resolve_trait_requirements_of_call(*defid, params, false)?;
+                let trait_spec_terms = self.resolve_trait_requirements_of_call(defid, params, false)?;
 
                 self.register_use_trait_method(resolved_did, resolved_params, trait_spec_terms)
             },
@@ -918,9 +918,9 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
 
                 // resolve the trait requirements, which are also the trait requirements of the
                 // auto-generated impl
-                let trait_spec_terms = self.resolve_trait_requirements_of_call(*defid, params, true)?;
+                let trait_spec_terms = self.resolve_trait_requirements_of_call(defid, params, true)?;
 
-                self.register_use_closure(resolved_did, clos_args, *defid, params, trait_spec_terms)
+                self.register_use_closure(resolved_did, clos_args, defid, params, trait_spec_terms)
             },
         }
     }
@@ -939,7 +939,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
                         let args = args
                             .no_bound_vars()
                             .expect("call operand FnDef arguments must not contain bound variables");
-                        let ty: ty::EarlyBinder<'_, ty::Ty<'tcx>> = self.tcx.type_of(*def);
+                        let ty: ty::EarlyBinder<'_, ty::Ty<'tcx>> = self.tcx.type_of(def);
 
                         let ty_ident = ty.instantiate_identity().skip_norm_wip();
                         assert!(ty_ident.is_fn());
@@ -948,7 +948,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
                         let ty_instantiated = ty.instantiate(self.tcx, args.as_slice()).skip_norm_wip();
                         let instantiated_sig = ty_instantiated.fn_sig(self.tcx);
 
-                        Ok((*def, ident_sig, args, instantiated_sig))
+                        Ok((def, ident_sig, args, instantiated_sig))
                     },
                     // TODO handle FnPtr, closure
                     _ => Err(TranslationError::ErrorReported(
@@ -988,7 +988,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
     ) -> Result<(), TranslationError> {
         for bb in reachable_blocks {
             let data = &self.proc.dropck_mir().basic_blocks[*bb];
-            let mir::TerminatorKind::Call { func, args, .. } = &data.terminator().kind else {
+            let mir::TerminatorKind::Call { func, args, .. } = &data.terminator.kind else {
                 continue;
             };
             let mir::Operand::Constant(func_constant) = func else {
@@ -1006,7 +1006,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
                 args.get(..1).ok_or_else(|| {
                     TranslationError::ErrorReported(self.tcx.dcx().err(Message::UnsupportedFeature(format!(
                         "direct call to rr::raw_mut_self method has no receiver argument: {:?}",
-                        data.terminator()
+                        data.terminator
                     ))))
                 })?
             } else {
@@ -1056,7 +1056,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
                 return Err(TranslationError::ErrorReported(self.tcx.dcx().err(
                     Message::UnsupportedFeature(format!(
                         "direct call to rr::raw_mut_self method does not use a mutable receiver reborrow: {:?}",
-                        data.terminator()
+                        data.terminator
                     )),
                 )));
             }
@@ -1086,7 +1086,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
                 block: *bb,
                 statement_index: data.statements.len(),
             };
-            if let mir::TerminatorKind::Call { func, .. } = &data.terminator().kind
+            if let mir::TerminatorKind::Call { func, .. } = &data.terminator.kind
                 && !self.is_call_destination_panic(func)
                 && self.proc.synthetic_drop_borrow_for_drop_call(loc).is_none()
                 && !self.is_call_destination_discriminant(func)
@@ -1102,7 +1102,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
                 destination,
                 target,
                 ..
-            } = &self.proc.dropck_mir().basic_blocks[loc.block].terminator().kind
+            } = &self.proc.dropck_mir().basic_blocks[loc.block].terminator.kind
             else {
                 unreachable!();
             };

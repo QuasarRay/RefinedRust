@@ -38,6 +38,13 @@ pub(crate) trait MirPlaceTranslation<'def, 'tcx: 'def>:
         // iterate in evaluation order
         for it in pl.projection {
             match &it {
+                mir::ProjectionElem::Wrap(_) | mir::ProjectionElem::View(_) => {
+                    return Err(TranslationError::ErrorReported(
+                        self.tcx()
+                            .dcx()
+                            .err(Message::UnsupportedFeature("places: wrapper/view projections".to_owned())),
+                    ));
+                },
                 mir::ProjectionElem::PhantomDeref => {
                     // This is a symbolic borrow-checker projection, not a pointer load.
                     return Err(TranslationError::ErrorReported(self.tcx().dcx().err(
@@ -88,7 +95,7 @@ pub(crate) trait MirPlaceTranslation<'def, 'tcx: 'def>:
                         )));
                     };
 
-                    let element_layout = self.translate_type_to_syn_type(*element_ty)?.into();
+                    let element_layout = self.translate_type_to_syn_type(element_ty)?.into();
                     let index_ty = self.shape_type_of_local(*v)?;
                     let index_ot: lang::OpType = self.translate_type_to_syn_type(index_ty)?.into();
                     let index_name = self.variable_map().get(v).ok_or_else(|| {
@@ -130,7 +137,7 @@ pub(crate) trait MirPlaceTranslation<'def, 'tcx: 'def>:
                     };
                     let offset = if *from_end { len - *offset } else { *offset };
 
-                    let element_layout = self.translate_type_to_syn_type(*element_ty)?.into();
+                    let element_layout = self.translate_type_to_syn_type(element_ty)?.into();
                     acc_expr = code::Expr::BinOp {
                         o: code::Binop::PtrOffset(element_layout),
                         ot1: lang::OpType::Ptr,
@@ -150,7 +157,7 @@ pub(crate) trait MirPlaceTranslation<'def, 'tcx: 'def>:
                     info!("Downcast of ty {:?} to {:?}", cur_ty, variant_idx);
                     if let ty::TyKind::Adt(def, args) = cur_ty.ty.kind() {
                         if def.is_enum() {
-                            let enum_use = self.generate_enum_use(*def, *args)?;
+                            let enum_use = self.generate_enum_use(def, args)?;
                             let els = enum_use.generate_raw_syn_type_term();
 
                             let variant_name =

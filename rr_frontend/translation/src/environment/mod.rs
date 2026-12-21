@@ -35,14 +35,14 @@ pub(crate) fn get_closure_self_ty_from_var_ty<'tcx>(
     match kind {
         ty::ClosureKind::Fn => {
             if let ty::TyKind::Ref(_, ty, _) = var_ty.kind() {
-                *ty
+                ty
             } else {
                 unreachable!();
             }
         },
         ty::ClosureKind::FnMut => {
             if let ty::TyKind::Ref(_, ty, _) = var_ty.kind() {
-                *ty
+                ty
             } else {
                 unreachable!("unexpected type {:?}", var_ty);
             }

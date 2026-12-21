@@ -199,6 +199,12 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
                     )));
                 },
 
+                mir::StatementKind::StorageAlloc(_) => {
+                    return Err(TranslationError::ErrorReported(self.tcx.dcx().err(
+                        Message::UnsupportedFeature("MIR move-elimination StorageAlloc".to_owned()),
+                    )));
+                },
+
                 | mir::StatementKind::StorageLive(l) => {
                     let ty = self.shape_type_of_local(*l)?;
                     let translated_st = self.translate_type_to_syn_type(ty)?;
@@ -212,7 +218,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
                         let ty::TyKind::Closure(did, _) = ty.kind() else {
                             unreachable!()
                         };
-                        assert!(self.procedure_registry().lookup_function_mode(*did).is_some_and(procedures::Mode::is_ignore));
+                        assert!(self.procedure_registry().lookup_function_mode(did).is_some_and(procedures::Mode::is_ignore));
                     }
                 },
 
@@ -229,7 +235,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
                         let ty::TyKind::Closure(did, _) = ty.kind() else {
                             unreachable!()
                         };
-                        assert!(self.procedure_registry().lookup_function_mode(*did).is_some_and(procedures::Mode::is_ignore));
+                        assert!(self.procedure_registry().lookup_function_mode(did).is_some_and(procedures::Mode::is_ignore));
                     }
                 },
 
@@ -260,7 +266,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
             }),
         );
         terminator_entry_plan.push_pre_stmts(&mut prim_stmts);
-        let terminator = bb.terminator();
+        let terminator = &bb.terminator;
         let cont_stmt: code::Stmt = self.translate_terminator(terminator, loc)?;
 
         let cont_stmt = code::Stmt::Prim(prim_stmts, Box::new(cont_stmt));

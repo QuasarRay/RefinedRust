@@ -21,7 +21,7 @@ use crate::{attrs, environment, search, types};
 impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
     fn check_type_call_dest(ty: ty::Ty<'tcx>) -> Option<DefId> {
         match ty.kind() {
-            ty::TyKind::FnDef(did, _) => Some(*did),
+            ty::TyKind::FnDef(did, _) => Some(did),
             _ => None,
         }
     }
@@ -71,7 +71,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
         let proc = self.proc;
         let mir = proc.dropck_mir();
         let bb_data = &mir.basic_blocks[bb];
-        let term = bb_data.terminator();
+        let term = &bb_data.terminator;
 
         let mir::TerminatorKind::Call { func, args, .. } = &term.kind else {
             return Ok(None);

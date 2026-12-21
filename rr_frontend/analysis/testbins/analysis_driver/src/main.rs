@@ -41,7 +41,7 @@ fn get_attribute<'tcx>(
     segment2: &str,
 ) -> Option<&'tcx AttrItem> {
     get_attributes(tcx, def_id).iter().find_map(|attr| match attr {
-        Attribute::Tool(normal_attr) => match normal_attr.as_ref() {
+        Attribute::Tool { item: normal_attr, .. } => match normal_attr.as_ref() {
             AttrItem {
                 path: AttrPath { segments, .. },
                 args: AttrArgs::Empty,
@@ -209,7 +209,7 @@ impl Callbacks for OurCompilerCalls {
 /// --analysis=ReachingDefsState or --analysis=DefinitelyInitializedAnalysis
 fn main() {
     env_logger::init();
-    let error_handler = EarlyDiagCtxt::new(session::config::ErrorOutputType::HumanReadable { .. });
+    let error_handler = EarlyDiagCtxt::new(session::output::ErrorOutputType::HumanReadable { .. });
     init_rustc_env_logger(&error_handler);
     let mut compiler_args = Vec::new();
     let mut callback_args = Vec::new();

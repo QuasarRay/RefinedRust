@@ -54,7 +54,7 @@ Ltac traits_iterator_Iterator_nth_prelude :=
   intros arg_self arg_n;
   let π := get_π in
   let Σ := get_Σ in
-  specialize (pose_bb_inv (PolyCons ("_bb1", (["self"; "i"], ["n"], ["__0"; "__4"; "__5"; "__6"; "__7"; "__8"; "__10"; "__11"; "__12"; "__13"; "__14"; "__15"; "__16"; "__17"; "__18"; "__19"; "__20"], wrap_inv (λ (_params: ((_ * _))) (_var_self: (place_rfnRT ((place_rfnRT (Self_rt)) * gname)%type)) (_var_i: (place_rfnRT Z)), let '(init, γ) := _params in ((∃ (seq: _) (self: _) (i: _), (⌜(_var_self = ($# self))%Z⌝)
+  specialize (pose_bb_inv (PolyCons ("_bb1", (["self"; "i"], ["n"], ["__0"; "__4"; "__5"; "__6"; "__7"; "__8"; "__10"; "__11"; "__12"; "__13"; "__14"; "__15"; "__16"; "__17"], wrap_inv (λ (_params: ((_ * _))) (_var_self: (place_rfnRT ((place_rfnRT (Self_rt)) * gname)%type)) (_var_i: (place_rfnRT Z)), let '(init, γ) := _params in ((∃ (seq: _) (self: _) (i: _), (⌜(_var_self = ($# self))%Z⌝)
   ∗ (⌜(_var_i = ($# i))%Z⌝)
   ∗ (⌜(self.ghost = γ)%Z⌝)
   ∗ (⌜(i ≤ n)%Z⌝)

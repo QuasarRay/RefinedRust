@@ -27,7 +27,7 @@ pub(crate) fn has_tool_attr(attrs: impl IntoIterator<Item = &Attribute>, name: &
 /// Check if `<tool>::<name>` is among the attributes without arguments.
 pub(crate) fn has_bare_tool_attr(attrs: impl IntoIterator<Item = &Attribute>, name: &str) -> bool {
     attrs.into_iter().any(|attr| match &attr {
-        Attribute::Tool(na) => {
+        Attribute::Tool { item: na, .. } => {
             let segments = &na.path.segments;
             segments.len() == 2
                 && segments[0].as_str() == rrconfig::spec_hotword().as_str()
@@ -44,7 +44,7 @@ pub(crate) fn get_tool_attr<'a>(
     name: &str,
 ) -> Option<&'a AttrArgs> {
     attrs.into_iter().find_map(|attr| match &attr {
-        Attribute::Tool(na) => {
+        Attribute::Tool { item: na, .. } => {
             let segments = &na.path.segments;
             let args = &na.args;
             (segments.len() == 2
@@ -69,7 +69,7 @@ pub(crate) fn has_tool_attr_filtered(attrs: &[&AttrItem], name: &str) -> bool {
 /// Check if any attribute starting with `<tool>` is among the attributes.
 pub(crate) fn has_any_tool_attr(attrs: impl IntoIterator<Item = &Attribute>) -> bool {
     attrs.into_iter().any(|attr| match &attr {
-        Attribute::Tool(na) => {
+        Attribute::Tool { item: na, .. } => {
             let segments = &na.path.segments;
             segments[0].as_str() == rrconfig::spec_hotword().as_str()
         },
@@ -83,7 +83,7 @@ pub(crate) fn filter_for_tool<'a>(attrs: impl IntoIterator<Item = &'a Attribute>
     attrs
         .into_iter()
         .filter_map(|attr| match &attr {
-            Attribute::Tool(na) => {
+            Attribute::Tool { item: na, .. } => {
                 let seg = na.path.segments.first()?;
 
                 (seg.as_str() == rrconfig::spec_hotword()).then_some(na.as_ref())

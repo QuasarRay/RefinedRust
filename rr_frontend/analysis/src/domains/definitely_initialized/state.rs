@@ -229,7 +229,7 @@ impl<'mir, 'tcx: 'mir> DefinitelyInitializedState<'mir, 'tcx> {
     ) -> Result<Vec<(mir::BasicBlock, Self)>, AnalysisError> {
         let mut new_state = self.clone();
         let mut res_vec = Vec::new();
-        let terminator = self.mir[location.block].terminator();
+        let terminator = &self.mir[location.block].terminator;
         match &terminator.kind {
             mir::TerminatorKind::SwitchInt { discr, .. } => {
                 // only operand has an effect on definitely initialized places, all successors

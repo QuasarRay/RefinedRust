@@ -22,7 +22,7 @@ impl AnalysisError {
                 format!("Unsupported statement at {:?}: {}", location, stmt)
             },
             Self::NoStateAfterSuccessor(bb_src, bb_dst) => {
-                let terminator = &mir[bb_src].terminator();
+                let terminator = &mir[bb_src].terminator;
                 format!(
                     "There is no state for the block {:?} after the terminator of block {:?} ({:?})",
                     bb_dst, bb_src, terminator.kind
@@ -40,7 +40,7 @@ fn location_to_stmt_str(location: mir::Location, mir: &mir::Body<'_>) -> String 
         format!("{stmt:?}")
     } else {
         // location = terminator
-        let terminator = bb_mir.terminator();
+        let terminator = &bb_mir.terminator;
         format!("{:?}", terminator.kind)
     }
 }

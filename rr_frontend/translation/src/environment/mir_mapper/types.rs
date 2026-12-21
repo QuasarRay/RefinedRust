@@ -4,7 +4,7 @@
 // If a copy of the BSD-3-clause license was not distributed with this
 // file, You can obtain one at https://opensource.org/license/bsd-3-clause/.
 
-use rr_rustc_interface::middle::mir::{BasicBlock, Local};
+use rr_rustc_interface::middle::mir::{self, BasicBlock, Local};
 
 use super::SourceLoc;
 
@@ -19,6 +19,8 @@ pub(super) enum NormalizedPlaceElem {
     Deref,
     // A symbolic Reborrow projection is not an executable pointer dereference.
     PhantomDeref,
+    Wrap(mir::PlaceWrapperTy),
+    View(Vec<usize>),
     Field(usize),
     Index(Local),
     ConstantIndex {

@@ -379,7 +379,8 @@ pub(crate) trait MirRvalueTranslation<'def, 'tcx: 'def>:
                 let ty = self.shape_type_of_place(place);
 
                 if is_copy {
-                    let typing_env = ty::TypingEnv::post_analysis(self.tcx(), self.proc_def_id());
+                    let typing_env =
+                        ty::TypingEnv::post_analysis_no_rigid_aliases(self.tcx(), self.proc_def_id());
                     if !self.tcx().type_is_copy_modulo_regions(typing_env, ty.ty)
                         && !self.permits_non_copy_mir_copy(place)
                     {
@@ -491,7 +492,7 @@ pub(crate) trait MirRvalueTranslation<'def, 'tcx: 'def>:
                     )));
                 };
 
-                let enum_use = self.generate_enum_use(*adt_def, *args)?;
+                let enum_use = self.generate_enum_use(adt_def, args)?;
                 let els = enum_use.generate_raw_syn_type_term();
 
                 let discriminant_acc = code::Expr::EnumDiscriminant {
@@ -660,8 +661,8 @@ pub(crate) trait MirRvalueTranslation<'def, 'tcx: 'def>:
     /// Get the inner type of a type to which we can apply the offset operator.
     fn get_offset_ty(tcx: ty::TyCtxt<'tcx>, ty: ty::Ty<'tcx>) -> Result<ty::Ty<'tcx>, TranslationError> {
         match ty.kind() {
-            ty::TyKind::Array(t, _) | ty::TyKind::Slice(t) | ty::TyKind::Ref(_, t, _) => Ok(*t),
-            ty::TyKind::RawPtr(ty, _) => Ok(*ty),
+            ty::TyKind::Array(t, _) | ty::TyKind::Slice(t) | ty::TyKind::Ref(_, t, _) => Ok(t),
+            ty::TyKind::RawPtr(ty, _) => Ok(ty),
             _ => Err(TranslationError::ErrorReported(
                 tcx.dcx().err(Message::OffsetOnUnsupportedType(format!("{ty}"))),
             )),

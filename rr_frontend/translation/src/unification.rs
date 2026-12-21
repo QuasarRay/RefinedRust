@@ -81,7 +81,7 @@ pub(crate) fn unify_types<'tcx>(
                 return false;
             }
 
-            unify_generic_args(*args1, *args2, mapping)
+            unify_generic_args(args1, args2, mapping)
         },
         ty::TyKind::Ref(r1, ty1, m1) => {
             let ty::TyKind::Ref(r2, ty2, m2) = ty2.kind() else {
@@ -91,10 +91,10 @@ pub(crate) fn unify_types<'tcx>(
             if m1 != m2 {
                 return false;
             }
-            if !unify_regions(*r1, *r2, mapping) {
+            if !unify_regions(r1, r2, mapping) {
                 return false;
             }
-            unify_types(*ty1, *ty2, mapping)
+            unify_types(ty1, ty2, mapping)
         },
         ty::TyKind::RawPtr(ty1, m1) => {
             let ty::TyKind::RawPtr(ty2, m2) = ty2.kind() else {
@@ -103,7 +103,7 @@ pub(crate) fn unify_types<'tcx>(
             if m1 != m2 {
                 return false;
             }
-            unify_types(*ty1, *ty2, mapping)
+            unify_types(ty1, ty2, mapping)
         },
         ty::TyKind::Bool => {
             matches!(ty2.kind(), ty::TyKind::Bool)

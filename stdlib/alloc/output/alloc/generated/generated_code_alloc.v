@@ -565,46 +565,45 @@ Program Definition layout_Layout_is_size_align_valid_def (alignment_Alignment_ne
       <[
      "_bb0" :=
       local_live{ BoolSynType } "__0";
-      local_live{ NeverSynType } "__3";
-      local_live{ (IntSynType ISize) } "__7";
-      local_live{ ((Option_els ((alignment_Alignment_sls : syn_type))) : syn_type) } "__5";
-      local_live{ (IntSynType USize) } "__6";
-      "__6" <-{ (IntOp USize) } copy{ (IntOp USize) } ("align");
-      CallS alignment_Alignment_new_loc [] [] [@{expr} move{ (IntOp USize) } ("__6")] (Some (Na1Ord, (use_op_alg' ((Option_els ((alignment_Alignment_sls : syn_type))) : syn_type)), "__5"))
+      local_live{ (IntSynType ISize) } "__6";
+      local_live{ ((Option_els ((alignment_Alignment_sls : syn_type))) : syn_type) } "__4";
+      local_live{ (IntSynType USize) } "__5";
+      "__5" <-{ (IntOp USize) } copy{ (IntOp USize) } ("align");
+      CallS alignment_Alignment_new_loc [] [] [@{expr} move{ (IntOp USize) } ("__5")] (Some (Na1Ord, (use_op_alg' ((Option_els ((alignment_Alignment_sls : syn_type))) : syn_type)), "__4"))
       ( Goto "_bb1")
       ( annot{ 1 }: UnwindFreeAnnot; (* unwind condition is False *)
        Unwind)
      ]>%E $
      <[
      "_bb1" :=
-      local_dead "__6";
-      "__7" <-{ (IntOp ISize) } EnumDiscriminant ((Option_els ((alignment_Alignment_sls : syn_type)))) ("__5");
-      Switch (ISize: int_type) (move{ (IntOp ISize) } ("__7")) (<[ 1%Z := 0%nat ]> $ ∅) ([Goto "_bb2"]) (Goto "_bb3")
+      local_dead "__5";
+      "__6" <-{ (IntOp ISize) } EnumDiscriminant ((Option_els ((alignment_Alignment_sls : syn_type)))) ("__4");
+      Switch (ISize: int_type) (move{ (IntOp ISize) } ("__6")) (<[ 1%Z := 0%nat ]> $ ∅) ([Goto "_bb2"]) (Goto "_bb3")
      ]>%E $
      <[
      "_bb2" :=
       local_live{ (alignment_Alignment_sls : syn_type) } "alignment";
-      "alignment" <-{ (use_op_alg' (alignment_Alignment_sls : syn_type)) } copy{ (use_op_alg' (alignment_Alignment_sls : syn_type)) } ((EnumData ((Option_els ((alignment_Alignment_sls : syn_type)))) "Some" ("__5")) at{ (Option_Some_sls ((alignment_Alignment_sls : syn_type))) } "0");
-      local_dead "__5";
-      local_live{ (IntSynType USize) } "__8";
-      "__8" <-{ (IntOp USize) } copy{ (IntOp USize) } ("size");
-      local_live{ (alignment_Alignment_sls : syn_type) } "__9";
-      "__9" <-{ (use_op_alg' (alignment_Alignment_sls : syn_type)) } copy{ (use_op_alg' (alignment_Alignment_sls : syn_type)) } ("alignment");
-      CallS layout_Layout_is_size_alignment_valid_loc [] [] [@{expr} move{ (IntOp USize) } ("__8"); move{ (use_op_alg' (alignment_Alignment_sls : syn_type)) } ("__9")] (Some (Na1Ord, BoolOp, "__0"))
+      "alignment" <-{ (use_op_alg' (alignment_Alignment_sls : syn_type)) } copy{ (use_op_alg' (alignment_Alignment_sls : syn_type)) } ((EnumData ((Option_els ((alignment_Alignment_sls : syn_type)))) "Some" ("__4")) at{ (Option_Some_sls ((alignment_Alignment_sls : syn_type))) } "0");
+      local_dead "__4";
+      local_live{ (IntSynType USize) } "__7";
+      "__7" <-{ (IntOp USize) } copy{ (IntOp USize) } ("size");
+      local_live{ (alignment_Alignment_sls : syn_type) } "__8";
+      "__8" <-{ (use_op_alg' (alignment_Alignment_sls : syn_type)) } copy{ (use_op_alg' (alignment_Alignment_sls : syn_type)) } ("alignment");
+      CallS layout_Layout_is_size_alignment_valid_loc [] [] [@{expr} move{ (IntOp USize) } ("__7"); move{ (use_op_alg' (alignment_Alignment_sls : syn_type)) } ("__8")] (Some (Na1Ord, BoolOp, "__0"))
       ( Goto "_bb4")
       ( annot{ 1 }: UnwindFreeAnnot; (* unwind condition is False *)
        Unwind)
      ]>%E $
      <[
      "_bb3" :=
-      local_dead "__5";
+      local_dead "__4";
       "__0" <-{ BoolOp } val_of_bool false;
       Goto "_bb5"
      ]>%E $
      <[
      "_bb4" :=
-      local_dead "__9";
       local_dead "__8";
+      local_dead "__7";
       local_dead "alignment";
       Goto "_bb5"
      ]>%E $

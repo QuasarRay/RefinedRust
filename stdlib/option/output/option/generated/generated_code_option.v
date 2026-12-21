@@ -211,13 +211,12 @@ Program Definition Option_T_filter_def (DropGlue_P_drop_glue_loc: loc) (DropGlue
      "_bb0" :=
       local_live{ (Option_st (T_st)) } "__0";
       local_live{ (IntSynType ISize) } "__4";
-      local_live{ NeverSynType } "__11";
+      local_live{ BoolSynType } "__12";
       local_live{ BoolSynType } "__13";
-      local_live{ BoolSynType } "__14";
+      "__12" <-{ BoolOp } val_of_bool false;
       "__13" <-{ BoolOp } val_of_bool false;
-      "__14" <-{ BoolOp } val_of_bool false;
-      "__14" <-{ BoolOp } val_of_bool true;
       "__13" <-{ BoolOp } val_of_bool true;
+      "__12" <-{ BoolOp } val_of_bool true;
       local_live{ UnitSynType } "__3";
       "__4" <-{ (IntOp ISize) } EnumDiscriminant ((Option_els (T_st))) ("self");
       Switch (ISize: int_type) (move{ (IntOp ISize) } ("__4")) (<[ 1%Z := 0%nat ]> $ ∅) ([Goto "_bb1"]) (Goto "_bb5")
@@ -228,7 +227,7 @@ Program Definition Option_T_filter_def (DropGlue_P_drop_glue_loc: loc) (DropGlue
       "x" <-{ (use_op_alg' T_st) } move{ (use_op_alg' T_st) } ((EnumData ((Option_els (T_st))) "Some" ("self")) at{ (Option_Some_sls (T_st)) } "0");
       local_live{ BoolSynType } "__6";
       local_live{ P_st } "__7";
-      "__13" <-{ BoolOp } val_of_bool false;
+      "__12" <-{ BoolOp } val_of_bool false;
       "__7" <-{ (use_op_alg' P_st) } move{ (use_op_alg' P_st) } ("predicate");
       local_live{ ((tuple1_sls (RefSynType)) : syn_type) } "__8";
       local_live{ RefSynType } "__9";
@@ -261,10 +260,10 @@ Program Definition Option_T_filter_def (DropGlue_P_drop_glue_loc: loc) (DropGlue
       local_dead "__9";
       local_dead "__8";
       local_dead "__7";
-      local_live{ T_st } "__12";
-      "__12" <-{ (use_op_alg' T_st) } move{ (use_op_alg' T_st) } ("x");
-      "__0" <-{ (use_op_alg' (Option_st (T_st))) } EnumInit (Option_els (T_st)) "Some" (RSTEnumDef ["Option_enum"] (RSTScopeInst [] [RSTTyVar "T"] [])) (StructInit (Option_Some_sls (T_st)) [("0", move{ (use_op_alg' T_st) } ("__12") : expr)]);
-      local_dead "__12";
+      local_live{ T_st } "__11";
+      "__11" <-{ (use_op_alg' T_st) } move{ (use_op_alg' T_st) } ("x");
+      "__0" <-{ (use_op_alg' (Option_st (T_st))) } EnumInit (Option_els (T_st)) "Some" (RSTEnumDef ["Option_enum"] (RSTScopeInst [] [RSTTyVar "T"] [])) (StructInit (Option_Some_sls (T_st)) [("0", move{ (use_op_alg' T_st) } ("__11") : expr)]);
+      local_dead "__11";
       local_dead "__6";
       local_dead "x";
       local_dead "__3";
@@ -296,7 +295,7 @@ Program Definition Option_T_filter_def (DropGlue_P_drop_glue_loc: loc) (DropGlue
      "_bb7" :=
       local_dead "__3";
       "__0" <-{ (use_op_alg' (Option_st (T_st))) } EnumInit (Option_els (T_st)) "None" (RSTEnumDef ["Option_enum"] (RSTScopeInst [] [RSTTyVar "T"] [])) (StructInit (Option_None_sls (T_st)) []);
-      if{ BoolOp }: copy{ BoolOp } ("__13") then
+      if{ BoolOp }: copy{ BoolOp } ("__12") then
        Goto "_bb11"
       else
        Goto "_bb8"

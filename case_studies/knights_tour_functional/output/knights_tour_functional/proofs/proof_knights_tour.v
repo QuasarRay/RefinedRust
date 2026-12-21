@@ -47,11 +47,10 @@ Proof.
     solve_goal.
   - opose proof (Hbound _ _ _); [ apply elem_of_app; right; apply elem_of_cons; eauto | ].
     solve_goal.
-  - have Hmem : *[x'4; s] ∈ _iter_hist_37 ++ -[x'4; s] :: x'2; first solve
-    [ rewrite elem_of_app; right; rewrite elem_of_cons; left; done].
-    rename select (∀ a b : Z, _ -> (Z.abs (0 - a) = 2 ∧ _) ∨ _) into Hkmove.
-    specialize Hkmove with x'4 s.
-    apply Hkmove in Hmem. done.
+  - rename select (∀ a b : Z, _ -> (Z.abs (0 - a) = 2 ∧ _) ∨ _) into Hkmove.
+    opose proof* (Hkmove x'4 s) as Hmove.
+    { rewrite elem_of_app; right; rewrite elem_of_cons; left; done. }
+    done.
   - etrans; first eapply size_of_array_in_bytes_mono; last done. lia.
   - apply extend_kpath_app; first done.
     apply extend_kpath_singleton; try solve_goal.

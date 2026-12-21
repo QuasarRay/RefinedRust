@@ -735,9 +735,8 @@ Program Definition step_impltraits_iterator_Iteratorforstd_ops_RangeA_next_def (
       <[
      "_bb0" :=
       local_live{ ((Option_els (A_st)) : syn_type) } "__0";
-      local_live{ NeverSynType } "__2";
       annot{ 1 }: CopyLftNameAnnot "plft3" "ulft_1"; (* initialization *)
-      local_live{ NeverSynType } "__3";
+      local_live{ NeverSynType } "__2";
       CallS panic_shim_loc [] [] [@{expr} ] None
       ( StuckS)
       ( Unwind)
@@ -766,14 +765,11 @@ Program Definition traits_double_ended_DoubleEndedIterator_try_rfold_def (DropGl
       local_live{ UnitSynType } "__6";
       local_live{ (IntSynType ISize) } "__9";
       local_live{ (IntSynType ISize) } "__19";
-      local_live{ NeverSynType } "__21";
-      local_live{ NeverSynType } "__24";
-      local_live{ NeverSynType } "__26";
-      local_live{ BoolSynType } "__28";
+      local_live{ BoolSynType } "__25";
       annot{ 1 }: CopyLftNameAnnot "plft5" "ulft_1"; (* initialization *)
-      "__28" <-{ BoolOp } val_of_bool false;
+      "__25" <-{ BoolOp } val_of_bool false;
       local_live{ B_st } "accum";
-      "__28" <-{ BoolOp } val_of_bool true;
+      "__25" <-{ BoolOp } val_of_bool true;
       "accum" <-{ (use_op_alg' B_st) } move{ (use_op_alg' B_st) } ("init");
       local_live{ UnitSynType } "__5";
       annot{ 1 }: StratifyContextAnnot; (* goto to loop head *)
@@ -812,7 +808,7 @@ Program Definition traits_double_ended_DoubleEndedIterator_try_rfold_def (DropGl
       annot{ 1 }: CopyLftNameAnnot "plft7" "llft4"; (* post-assignment *)
       local_live{ ((tuple2_sls (B_st) (traits_iterator_Iterator_Self_Item_st)) : syn_type) } "__16";
       local_live{ B_st } "__17";
-      "__28" <-{ BoolOp } val_of_bool false;
+      "__25" <-{ BoolOp } val_of_bool false;
       "__17" <-{ (use_op_alg' B_st) } move{ (use_op_alg' B_st) } ("accum");
       local_live{ traits_iterator_Iterator_Self_Item_st } "__18";
       "__18" <-{ (use_op_alg' traits_iterator_Iterator_Self_Item_st) } move{ (use_op_alg' traits_iterator_Iterator_Self_Item_st) } ("x");
@@ -850,7 +846,7 @@ Program Definition traits_double_ended_DoubleEndedIterator_try_rfold_def (DropGl
       "val" <-{ (use_op_alg' B_st) } move{ (use_op_alg' B_st) } ((EnumData ((ControlFlow_els (Try_R_Residual_st) (B_st))) "Continue" ("__13")) at{ (ControlFlow_Continue_sls (Try_R_Residual_st) (B_st)) } "0");
       "__12" <-{ (use_op_alg' B_st) } move{ (use_op_alg' B_st) } ("val");
       local_dead "val";
-      "__28" <-{ BoolOp } val_of_bool true;
+      "__25" <-{ BoolOp } val_of_bool true;
       "accum" <-{ (use_op_alg' B_st) } move{ (use_op_alg' B_st) } ("__12");
       local_dead "__12";
       local_dead "__13";
@@ -864,22 +860,22 @@ Program Definition traits_double_ended_DoubleEndedIterator_try_rfold_def (DropGl
      "_bb8" :=
       local_live{ Try_R_Residual_st } "residual";
       "residual" <-{ (use_op_alg' Try_R_Residual_st) } move{ (use_op_alg' Try_R_Residual_st) } ((EnumData ((ControlFlow_els (Try_R_Residual_st) (B_st))) "Break" ("__13")) at{ (ControlFlow_Break_sls (Try_R_Residual_st) (B_st)) } "0");
-      local_live{ Try_R_Residual_st } "__22";
-      "__22" <-{ (use_op_alg' Try_R_Residual_st) } move{ (use_op_alg' Try_R_Residual_st) } ("residual");
-      CallS FromResidual_R_Rasstd_ops_Try_Residual_from_residual_loc [] [RSTTyVar "R"; RSTTyVar "Try_R_Residual"] [@{expr} move{ (use_op_alg' Try_R_Residual_st) } ("__22")] (Some (Na1Ord, (use_op_alg' R_st), "__0"))
+      local_live{ Try_R_Residual_st } "__21";
+      "__21" <-{ (use_op_alg' Try_R_Residual_st) } move{ (use_op_alg' Try_R_Residual_st) } ("residual");
+      CallS FromResidual_R_Rasstd_ops_Try_Residual_from_residual_loc [] [RSTTyVar "R"; RSTTyVar "Try_R_Residual"] [@{expr} move{ (use_op_alg' Try_R_Residual_st) } ("__21")] (Some (Na1Ord, (use_op_alg' R_st), "__0"))
       ( Goto "_bb9")
       ( Goto "_bb16")
      ]>%E $
      <[
      "_bb9" :=
-      local_dead "__22";
+      local_dead "__21";
       local_dead "residual";
       local_dead "__12";
       local_dead "__13";
       local_dead "x";
       local_dead "__7";
       local_dead "__5";
-      "__28" <-{ BoolOp } val_of_bool false;
+      "__25" <-{ BoolOp } val_of_bool false;
       local_dead "accum";
       CallS DropGlue_F_drop_glue_loc [] [] [@{expr} &raw{ PRef, Mut } ("f")] None
       ( Goto "_bb12")
@@ -888,21 +884,21 @@ Program Definition traits_double_ended_DoubleEndedIterator_try_rfold_def (DropGl
      <[
      "_bb10" :=
       local_dead "__7";
-      local_live{ UnitSynType } "__25";
+      local_live{ UnitSynType } "__23";
       "__5" <-{ (StructOp unit_sl []) } zst_val;
-      local_dead "__25";
+      local_dead "__23";
       local_dead "__5";
-      local_live{ B_st } "__27";
-      "__28" <-{ BoolOp } val_of_bool false;
-      "__27" <-{ (use_op_alg' B_st) } move{ (use_op_alg' B_st) } ("accum");
-      CallS Try_R_from_output_loc [] [RSTTyVar "B"; RSTTyVar "R"; RSTTyVar "Residual_Rasstd_ops_Try_Residual_Rasstd_ops_Try_Output_TryType"; RSTTyVar "Residual_Rasstd_ops_Try_Residual_Rasstd_ops_Try_Output_TryType"; RSTTyVar "Try_R_Residual"] [@{expr} move{ (use_op_alg' B_st) } ("__27")] (Some (Na1Ord, (use_op_alg' R_st), "__0"))
+      local_live{ B_st } "__24";
+      "__25" <-{ BoolOp } val_of_bool false;
+      "__24" <-{ (use_op_alg' B_st) } move{ (use_op_alg' B_st) } ("accum");
+      CallS Try_R_from_output_loc [] [RSTTyVar "B"; RSTTyVar "R"; RSTTyVar "Residual_Rasstd_ops_Try_Residual_Rasstd_ops_Try_Output_TryType"; RSTTyVar "Residual_Rasstd_ops_Try_Residual_Rasstd_ops_Try_Output_TryType"; RSTTyVar "Try_R_Residual"] [@{expr} move{ (use_op_alg' B_st) } ("__24")] (Some (Na1Ord, (use_op_alg' R_st), "__0"))
       ( Goto "_bb11")
       ( Goto "_bb16")
      ]>%E $
      <[
      "_bb11" :=
-      local_dead "__27";
-      "__28" <-{ BoolOp } val_of_bool false;
+      local_dead "__24";
+      "__25" <-{ BoolOp } val_of_bool false;
       local_dead "accum";
       CallS DropGlue_F_drop_glue_loc [] [] [@{expr} &raw{ PRef, Mut } ("f")] None
       ( Goto "_bb12")
@@ -930,7 +926,7 @@ Program Definition traits_double_ended_DoubleEndedIterator_try_rfold_def (DropGl
      ]>%E $
      <[
      "_bb16" :=
-      if{ BoolOp }: copy{ BoolOp } ("__28") then
+      if{ BoolOp }: copy{ BoolOp } ("__25") then
        Goto "_bb15"
       else
        Goto "_bb13"
@@ -1158,12 +1154,10 @@ Program Definition traits_iterator_Iterator_fold_def (DropGlue_B_drop_glue_loc: 
       local_live{ B_st } "__0";
       local_live{ UnitSynType } "__6";
       local_live{ (IntSynType ISize) } "__9";
-      local_live{ NeverSynType } "__17";
-      local_live{ NeverSynType } "__19";
-      local_live{ BoolSynType } "__20";
-      "__20" <-{ BoolOp } val_of_bool false;
+      local_live{ BoolSynType } "__18";
+      "__18" <-{ BoolOp } val_of_bool false;
       local_live{ B_st } "accum";
-      "__20" <-{ BoolOp } val_of_bool true;
+      "__18" <-{ BoolOp } val_of_bool true;
       "accum" <-{ (use_op_alg' B_st) } move{ (use_op_alg' B_st) } ("init");
       local_live{ UnitSynType } "__5";
       annot{ 1 }: StratifyContextAnnot; (* goto to loop head *)
@@ -1200,7 +1194,7 @@ Program Definition traits_iterator_Iterator_fold_def (DropGlue_B_drop_glue_loc: 
       annot{ 1 }: CopyLftNameAnnot "plft5" "llft3"; (* post-assignment *)
       local_live{ ((tuple2_sls (B_st) (Item_st)) : syn_type) } "__14";
       local_live{ B_st } "__15";
-      "__20" <-{ BoolOp } val_of_bool false;
+      "__18" <-{ BoolOp } val_of_bool false;
       "__15" <-{ (use_op_alg' B_st) } move{ (use_op_alg' B_st) } ("accum");
       local_live{ Item_st } "__16";
       "__16" <-{ (use_op_alg' Item_st) } move{ (use_op_alg' Item_st) } ("x");
@@ -1218,7 +1212,7 @@ Program Definition traits_iterator_Iterator_fold_def (DropGlue_B_drop_glue_loc: 
       local_dead "__15";
       local_dead "__14";
       local_dead "__13";
-      "__20" <-{ BoolOp } val_of_bool true;
+      "__18" <-{ BoolOp } val_of_bool true;
       "accum" <-{ (use_op_alg' B_st) } move{ (use_op_alg' B_st) } ("__12");
       local_dead "__12";
       "__6" <-{ (StructOp unit_sl []) } zst_val;
@@ -1230,13 +1224,13 @@ Program Definition traits_iterator_Iterator_fold_def (DropGlue_B_drop_glue_loc: 
      <[
      "_bb5" :=
       local_dead "__7";
-      local_live{ UnitSynType } "__18";
+      local_live{ UnitSynType } "__17";
       "__5" <-{ (StructOp unit_sl []) } zst_val;
-      local_dead "__18";
+      local_dead "__17";
       local_dead "__5";
-      "__20" <-{ BoolOp } val_of_bool false;
+      "__18" <-{ BoolOp } val_of_bool false;
       "__0" <-{ (use_op_alg' B_st) } move{ (use_op_alg' B_st) } ("accum");
-      "__20" <-{ BoolOp } val_of_bool false;
+      "__18" <-{ BoolOp } val_of_bool false;
       local_dead "accum";
       CallS DropGlue_F_drop_glue_loc [] [] [@{expr} &raw{ PRef, Mut } ("f")] None
       ( Goto "_bb6")
@@ -1276,7 +1270,7 @@ Program Definition traits_iterator_Iterator_fold_def (DropGlue_B_drop_glue_loc: 
      ]>%E $
      <[
      "_bb12" :=
-      if{ BoolOp }: copy{ BoolOp } ("__20") then
+      if{ BoolOp }: copy{ BoolOp } ("__18") then
        Goto "_bb11"
       else
        Goto "_bb8"
@@ -1723,10 +1717,7 @@ Program Definition traits_iterator_Iterator_nth_def (Option_T_is_none_Selfastrai
      "_bb0" :=
       local_live{ ((Option_els (Item_st)) : syn_type) } "__0";
       local_live{ UnitSynType } "__5";
-      local_live{ NeverSynType } "__15";
-      local_live{ ((tuple2_sls ((IntSynType USize)) (BoolSynType)) : syn_type) } "__16";
-      local_live{ NeverSynType } "__17";
-      local_live{ NeverSynType } "__19";
+      local_live{ ((tuple2_sls ((IntSynType USize)) (BoolSynType)) : syn_type) } "__15";
       annot{ 1 }: CopyLftNameAnnot "plft6" "ulft_1"; (* initialization *)
       local_live{ (IntSynType USize) } "i";
       "i" <-{ (IntOp USize) } i2v (0) USize;
@@ -1817,8 +1808,8 @@ Program Definition traits_iterator_Iterator_nth_def (Option_T_is_none_Selfastrai
       "__10" <-{ (StructOp unit_sl []) } zst_val;
       local_dead "__11";
       local_dead "__10";
-      "__16" <-{ (use_op_alg' ((tuple2_sls ((IntSynType USize)) (BoolSynType)) : syn_type)) } StructInit (tuple2_sls ((IntSynType USize)) BoolSynType) [("0", (copy{ (IntOp USize) } ("i")) +{ (IntOp USize) , (IntOp USize) } (i2v (1) USize) : expr); ("1", (copy{ (IntOp USize) } ("i")) +c{ (IntOp USize) , (IntOp USize) } (i2v (1) USize) : expr)];
-      if{ BoolOp }: (move{ BoolOp } (("__16") at{ (tuple2_sls ((IntSynType USize)) (BoolSynType)) } "1")) = { BoolOp , BoolOp , U8 } (val_of_bool false) then
+      "__15" <-{ (use_op_alg' ((tuple2_sls ((IntSynType USize)) (BoolSynType)) : syn_type)) } StructInit (tuple2_sls ((IntSynType USize)) BoolSynType) [("0", (copy{ (IntOp USize) } ("i")) +{ (IntOp USize) , (IntOp USize) } (i2v (1) USize) : expr); ("1", (copy{ (IntOp USize) } ("i")) +c{ (IntOp USize) , (IntOp USize) } (i2v (1) USize) : expr)];
+      if{ BoolOp }: (move{ BoolOp } (("__15") at{ (tuple2_sls ((IntSynType USize)) (BoolSynType)) } "1")) = { BoolOp , BoolOp , U8 } (val_of_bool false) then
        Goto "_bb9"
       else
        CallS panic_shim_loc [] [] [@{expr} ] None
@@ -1827,7 +1818,7 @@ Program Definition traits_iterator_Iterator_nth_def (Option_T_is_none_Selfastrai
      ]>%E $
      <[
      "_bb9" :=
-      "i" <-{ (IntOp USize) } move{ (IntOp USize) } (("__16") at{ (tuple2_sls ((IntSynType USize)) (BoolSynType)) } "0");
+      "i" <-{ (IntOp USize) } move{ (IntOp USize) } (("__15") at{ (tuple2_sls ((IntSynType USize)) (BoolSynType)) } "0");
       "__5" <-{ (StructOp unit_sl []) } zst_val;
       local_dead "__6";
       annot{ 1 }: StratifyContextAnnot; (* goto to loop head *)
@@ -1837,17 +1828,17 @@ Program Definition traits_iterator_Iterator_nth_def (Option_T_is_none_Selfastrai
      "_bb10" :=
       local_dead "__8";
       local_dead "__7";
-      local_live{ UnitSynType } "__18";
+      local_live{ UnitSynType } "__16";
       "__4" <-{ (StructOp unit_sl []) } zst_val;
-      local_dead "__18";
+      local_dead "__16";
       local_dead "__6";
       local_dead "__4";
-      local_live{ RefSynType } "__20";
+      local_live{ RefSynType } "__17";
       annot{ 1 }: StartLftAnnot "llft5" ["plft6"]; (* borrow *)
-      "__20" <-{ RefOp } &ref{ Mut, Some (RSTTyVar "Self"), "llft5" } (!{ RefOp } ( "self" ));
+      "__17" <-{ RefOp } &ref{ Mut, Some (RSTTyVar "Self"), "llft5" } (!{ RefOp } ( "self" ));
       annot{ 1 }: CopyLftNameAnnot "plft9" "llft5"; (* post-assignment *)
       annot{ 1 }: CopyLftNameAnnot "vlft12" "plft9"; (* function_call *)
-      CallS traits_iterator_Iterator_Self_next_loc ["vlft12"] [RSTTyVar "Self"; RSTTyVar "Item"] [@{expr} move{ RefOp } ("__20")] (Some (Na1Ord, (use_op_alg' ((Option_els (Item_st)) : syn_type)), "__0"))
+      CallS traits_iterator_Iterator_Self_next_loc ["vlft12"] [RSTTyVar "Self"; RSTTyVar "Item"] [@{expr} move{ RefOp } ("__17")] (Some (Na1Ord, (use_op_alg' ((Option_els (Item_st)) : syn_type)), "__0"))
       ( annot{ 2 }: EndLftAnnot "llft5"; (* endlft *)
        Goto "_bb11")
       ( annot{ 2 }: EndLftAnnot "llft5"; (* endlft *)
@@ -1855,7 +1846,7 @@ Program Definition traits_iterator_Iterator_nth_def (Option_T_is_none_Selfastrai
      ]>%E $
      <[
      "_bb11" :=
-      local_dead "__20";
+      local_dead "__17";
       local_dead "i";
       Goto "_bb12"
      ]>%E $
@@ -1989,15 +1980,14 @@ Program Definition traits_iterator_Iterator_reduce_def (DropGlue_F_drop_glue_loc
      "_bb0" :=
       local_live{ ((Option_els (Item_st)) : syn_type) } "__0";
       local_live{ (IntSynType ISize) } "__7";
-      local_live{ NeverSynType } "__9";
+      local_live{ BoolSynType } "__15";
       local_live{ BoolSynType } "__16";
       local_live{ BoolSynType } "__17";
-      local_live{ BoolSynType } "__18";
-      "__18" <-{ BoolOp } val_of_bool false;
       "__17" <-{ BoolOp } val_of_bool false;
       "__16" <-{ BoolOp } val_of_bool false;
-      "__18" <-{ BoolOp } val_of_bool true;
+      "__15" <-{ BoolOp } val_of_bool false;
       "__17" <-{ BoolOp } val_of_bool true;
+      "__16" <-{ BoolOp } val_of_bool true;
       local_live{ Item_st } "first";
       local_live{ ((ControlFlow_els (((Option_els (NeverSynType)) : syn_type)) (Item_st)) : syn_type) } "__4";
       local_live{ ((Option_els (Item_st)) : syn_type) } "__5";
@@ -2033,21 +2023,21 @@ Program Definition traits_iterator_Iterator_reduce_def (DropGlue_F_drop_glue_loc
      "_bb4" :=
       local_live{ Item_st } "val";
       "val" <-{ (use_op_alg' Item_st) } move{ (use_op_alg' Item_st) } ((EnumData ((ControlFlow_els (((Option_els (NeverSynType)) : syn_type)) (Item_st))) "Continue" ("__4")) at{ (ControlFlow_Continue_sls (((Option_els (NeverSynType)) : syn_type)) (Item_st)) } "0");
-      "__16" <-{ BoolOp } val_of_bool true;
+      "__15" <-{ BoolOp } val_of_bool true;
       "first" <-{ (use_op_alg' Item_st) } move{ (use_op_alg' Item_st) } ("val");
       local_dead "val";
       local_dead "__4";
-      local_live{ Item_st } "__12";
-      local_live{ Self_st } "__13";
-      "__18" <-{ BoolOp } val_of_bool false;
-      "__13" <-{ (use_op_alg' Self_st) } move{ (use_op_alg' Self_st) } ("self");
-      local_live{ Item_st } "__14";
-      "__16" <-{ BoolOp } val_of_bool false;
-      "__14" <-{ (use_op_alg' Item_st) } move{ (use_op_alg' Item_st) } ("first");
-      local_live{ F_st } "__15";
+      local_live{ Item_st } "__11";
+      local_live{ Self_st } "__12";
       "__17" <-{ BoolOp } val_of_bool false;
-      "__15" <-{ (use_op_alg' F_st) } move{ (use_op_alg' F_st) } ("f");
-      CallS traits_iterator_Iterator_Self_fold_Selfastraits_iterator_Iterator_Item_F_loc [] [RSTTyVar "Self"; RSTTyVar "F"; RSTTyVar "Item"] [@{expr} move{ (use_op_alg' Self_st) } ("__13"); move{ (use_op_alg' Item_st) } ("__14"); move{ (use_op_alg' F_st) } ("__15")] (Some (Na1Ord, (use_op_alg' Item_st), "__12"))
+      "__12" <-{ (use_op_alg' Self_st) } move{ (use_op_alg' Self_st) } ("self");
+      local_live{ Item_st } "__13";
+      "__15" <-{ BoolOp } val_of_bool false;
+      "__13" <-{ (use_op_alg' Item_st) } move{ (use_op_alg' Item_st) } ("first");
+      local_live{ F_st } "__14";
+      "__16" <-{ BoolOp } val_of_bool false;
+      "__14" <-{ (use_op_alg' F_st) } move{ (use_op_alg' F_st) } ("f");
+      CallS traits_iterator_Iterator_Self_fold_Selfastraits_iterator_Iterator_Item_F_loc [] [RSTTyVar "Self"; RSTTyVar "F"; RSTTyVar "Item"] [@{expr} move{ (use_op_alg' Self_st) } ("__12"); move{ (use_op_alg' Item_st) } ("__13"); move{ (use_op_alg' F_st) } ("__14")] (Some (Na1Ord, (use_op_alg' Item_st), "__11"))
       ( Goto "_bb7")
       ( Goto "_bb10")
      ]>%E $
@@ -2055,18 +2045,18 @@ Program Definition traits_iterator_Iterator_reduce_def (DropGlue_F_drop_glue_loc
      "_bb5" :=
       local_live{ ((Option_els (NeverSynType)) : syn_type) } "residual";
       "residual" <-{ (use_op_alg' ((Option_els (NeverSynType)) : syn_type)) } copy{ (use_op_alg' ((Option_els (NeverSynType)) : syn_type)) } ((EnumData ((ControlFlow_els (((Option_els (NeverSynType)) : syn_type)) (Item_st))) "Break" ("__4")) at{ (ControlFlow_Break_sls (((Option_els (NeverSynType)) : syn_type)) (Item_st)) } "0");
-      local_live{ ((Option_els (NeverSynType)) : syn_type) } "__10";
-      "__10" <-{ (use_op_alg' ((Option_els (NeverSynType)) : syn_type)) } copy{ (use_op_alg' ((Option_els (NeverSynType)) : syn_type)) } ("residual");
-      CallS std_option_OptionTasFromResidual_from_residual_Selfastraits_iterator_Iterator_Item_loc [] [RSTTyVar "Item"] [@{expr} move{ (use_op_alg' ((Option_els (NeverSynType)) : syn_type)) } ("__10")] (Some (Na1Ord, (use_op_alg' ((Option_els (Item_st)) : syn_type)), "__0"))
+      local_live{ ((Option_els (NeverSynType)) : syn_type) } "__9";
+      "__9" <-{ (use_op_alg' ((Option_els (NeverSynType)) : syn_type)) } copy{ (use_op_alg' ((Option_els (NeverSynType)) : syn_type)) } ("residual");
+      CallS std_option_OptionTasFromResidual_from_residual_Selfastraits_iterator_Iterator_Item_loc [] [RSTTyVar "Item"] [@{expr} move{ (use_op_alg' ((Option_els (NeverSynType)) : syn_type)) } ("__9")] (Some (Na1Ord, (use_op_alg' ((Option_els (Item_st)) : syn_type)), "__0"))
       ( Goto "_bb6")
       ( Goto "_bb15")
      ]>%E $
      <[
      "_bb6" :=
-      local_dead "__10";
+      local_dead "__9";
       local_dead "residual";
       local_dead "__4";
-      "__16" <-{ BoolOp } val_of_bool false;
+      "__15" <-{ BoolOp } val_of_bool false;
       local_dead "first";
       CallS DropGlue_F_drop_glue_loc [] [] [@{expr} &raw{ PRef, Mut } ("f")] None
       ( Goto "_bb8")
@@ -2074,12 +2064,12 @@ Program Definition traits_iterator_Iterator_reduce_def (DropGlue_F_drop_glue_loc
      ]>%E $
      <[
      "_bb7" :=
-      local_dead "__15";
       local_dead "__14";
       local_dead "__13";
-      "__0" <-{ (use_op_alg' ((Option_els (Item_st)) : syn_type)) } EnumInit (Option_els (Item_st)) "Some" (RSTEnumDef ["Option_enum"] (RSTScopeInst [] [RSTTyVar "Item"] [])) (StructInit (Option_Some_sls (Item_st)) [("0", move{ (use_op_alg' Item_st) } ("__12") : expr)]);
       local_dead "__12";
-      "__16" <-{ BoolOp } val_of_bool false;
+      "__0" <-{ (use_op_alg' ((Option_els (Item_st)) : syn_type)) } EnumInit (Option_els (Item_st)) "Some" (RSTEnumDef ["Option_enum"] (RSTScopeInst [] [RSTTyVar "Item"] [])) (StructInit (Option_Some_sls (Item_st)) [("0", move{ (use_op_alg' Item_st) } ("__11") : expr)]);
+      local_dead "__11";
+      "__15" <-{ BoolOp } val_of_bool false;
       local_dead "first";
       Goto "_bb9"
      ]>%E $
@@ -2095,14 +2085,14 @@ Program Definition traits_iterator_Iterator_reduce_def (DropGlue_F_drop_glue_loc
      ]>%E $
      <[
      "_bb10" :=
-      if{ BoolOp }: copy{ BoolOp } ("__16") then
+      if{ BoolOp }: copy{ BoolOp } ("__15") then
        Goto "_bb13"
       else
        Goto "_bb15"
      ]>%E $
      <[
      "_bb11" :=
-      if{ BoolOp }: copy{ BoolOp } ("__18") then
+      if{ BoolOp }: copy{ BoolOp } ("__17") then
        Goto "_bb16"
       else
        Goto "_bb12"
@@ -2125,7 +2115,7 @@ Program Definition traits_iterator_Iterator_reduce_def (DropGlue_F_drop_glue_loc
      ]>%E $
      <[
      "_bb15" :=
-      if{ BoolOp }: copy{ BoolOp } ("__17") then
+      if{ BoolOp }: copy{ BoolOp } ("__16") then
        Goto "_bb14"
       else
        Goto "_bb11"
@@ -2276,14 +2266,11 @@ Program Definition traits_iterator_Iterator_try_fold_def (DropGlue_B_drop_glue_l
       local_live{ UnitSynType } "__6";
       local_live{ (IntSynType ISize) } "__9";
       local_live{ (IntSynType ISize) } "__19";
-      local_live{ NeverSynType } "__21";
-      local_live{ NeverSynType } "__24";
-      local_live{ NeverSynType } "__26";
-      local_live{ BoolSynType } "__28";
+      local_live{ BoolSynType } "__25";
       annot{ 1 }: CopyLftNameAnnot "plft5" "ulft_1"; (* initialization *)
-      "__28" <-{ BoolOp } val_of_bool false;
+      "__25" <-{ BoolOp } val_of_bool false;
       local_live{ B_st } "accum";
-      "__28" <-{ BoolOp } val_of_bool true;
+      "__25" <-{ BoolOp } val_of_bool true;
       "accum" <-{ (use_op_alg' B_st) } move{ (use_op_alg' B_st) } ("init");
       local_live{ UnitSynType } "__5";
       annot{ 1 }: StratifyContextAnnot; (* goto to loop head *)
@@ -2322,7 +2309,7 @@ Program Definition traits_iterator_Iterator_try_fold_def (DropGlue_B_drop_glue_l
       annot{ 1 }: CopyLftNameAnnot "plft7" "llft4"; (* post-assignment *)
       local_live{ ((tuple2_sls (B_st) (Item_st)) : syn_type) } "__16";
       local_live{ B_st } "__17";
-      "__28" <-{ BoolOp } val_of_bool false;
+      "__25" <-{ BoolOp } val_of_bool false;
       "__17" <-{ (use_op_alg' B_st) } move{ (use_op_alg' B_st) } ("accum");
       local_live{ Item_st } "__18";
       "__18" <-{ (use_op_alg' Item_st) } move{ (use_op_alg' Item_st) } ("x");
@@ -2360,7 +2347,7 @@ Program Definition traits_iterator_Iterator_try_fold_def (DropGlue_B_drop_glue_l
       "val" <-{ (use_op_alg' B_st) } move{ (use_op_alg' B_st) } ((EnumData ((ControlFlow_els (Try_R_Residual_st) (B_st))) "Continue" ("__13")) at{ (ControlFlow_Continue_sls (Try_R_Residual_st) (B_st)) } "0");
       "__12" <-{ (use_op_alg' B_st) } move{ (use_op_alg' B_st) } ("val");
       local_dead "val";
-      "__28" <-{ BoolOp } val_of_bool true;
+      "__25" <-{ BoolOp } val_of_bool true;
       "accum" <-{ (use_op_alg' B_st) } move{ (use_op_alg' B_st) } ("__12");
       local_dead "__12";
       local_dead "__13";
@@ -2374,22 +2361,22 @@ Program Definition traits_iterator_Iterator_try_fold_def (DropGlue_B_drop_glue_l
      "_bb8" :=
       local_live{ Try_R_Residual_st } "residual";
       "residual" <-{ (use_op_alg' Try_R_Residual_st) } move{ (use_op_alg' Try_R_Residual_st) } ((EnumData ((ControlFlow_els (Try_R_Residual_st) (B_st))) "Break" ("__13")) at{ (ControlFlow_Break_sls (Try_R_Residual_st) (B_st)) } "0");
-      local_live{ Try_R_Residual_st } "__22";
-      "__22" <-{ (use_op_alg' Try_R_Residual_st) } move{ (use_op_alg' Try_R_Residual_st) } ("residual");
-      CallS FromResidual_R_Rasstd_ops_Try_Residual_from_residual_loc [] [RSTTyVar "R"; RSTTyVar "Try_R_Residual"] [@{expr} move{ (use_op_alg' Try_R_Residual_st) } ("__22")] (Some (Na1Ord, (use_op_alg' R_st), "__0"))
+      local_live{ Try_R_Residual_st } "__21";
+      "__21" <-{ (use_op_alg' Try_R_Residual_st) } move{ (use_op_alg' Try_R_Residual_st) } ("residual");
+      CallS FromResidual_R_Rasstd_ops_Try_Residual_from_residual_loc [] [RSTTyVar "R"; RSTTyVar "Try_R_Residual"] [@{expr} move{ (use_op_alg' Try_R_Residual_st) } ("__21")] (Some (Na1Ord, (use_op_alg' R_st), "__0"))
       ( Goto "_bb9")
       ( Goto "_bb16")
      ]>%E $
      <[
      "_bb9" :=
-      local_dead "__22";
+      local_dead "__21";
       local_dead "residual";
       local_dead "__12";
       local_dead "__13";
       local_dead "x";
       local_dead "__7";
       local_dead "__5";
-      "__28" <-{ BoolOp } val_of_bool false;
+      "__25" <-{ BoolOp } val_of_bool false;
       local_dead "accum";
       CallS DropGlue_F_drop_glue_loc [] [] [@{expr} &raw{ PRef, Mut } ("f")] None
       ( Goto "_bb12")
@@ -2398,21 +2385,21 @@ Program Definition traits_iterator_Iterator_try_fold_def (DropGlue_B_drop_glue_l
      <[
      "_bb10" :=
       local_dead "__7";
-      local_live{ UnitSynType } "__25";
+      local_live{ UnitSynType } "__23";
       "__5" <-{ (StructOp unit_sl []) } zst_val;
-      local_dead "__25";
+      local_dead "__23";
       local_dead "__5";
-      local_live{ B_st } "__27";
-      "__28" <-{ BoolOp } val_of_bool false;
-      "__27" <-{ (use_op_alg' B_st) } move{ (use_op_alg' B_st) } ("accum");
-      CallS Try_R_from_output_loc [] [RSTTyVar "B"; RSTTyVar "R"; RSTTyVar "Residual_Rasstd_ops_Try_Residual_Rasstd_ops_Try_Output_TryType"; RSTTyVar "Residual_Rasstd_ops_Try_Residual_Rasstd_ops_Try_Output_TryType"; RSTTyVar "Try_R_Residual"] [@{expr} move{ (use_op_alg' B_st) } ("__27")] (Some (Na1Ord, (use_op_alg' R_st), "__0"))
+      local_live{ B_st } "__24";
+      "__25" <-{ BoolOp } val_of_bool false;
+      "__24" <-{ (use_op_alg' B_st) } move{ (use_op_alg' B_st) } ("accum");
+      CallS Try_R_from_output_loc [] [RSTTyVar "B"; RSTTyVar "R"; RSTTyVar "Residual_Rasstd_ops_Try_Residual_Rasstd_ops_Try_Output_TryType"; RSTTyVar "Residual_Rasstd_ops_Try_Residual_Rasstd_ops_Try_Output_TryType"; RSTTyVar "Try_R_Residual"] [@{expr} move{ (use_op_alg' B_st) } ("__24")] (Some (Na1Ord, (use_op_alg' R_st), "__0"))
       ( Goto "_bb11")
       ( Goto "_bb16")
      ]>%E $
      <[
      "_bb11" :=
-      local_dead "__27";
-      "__28" <-{ BoolOp } val_of_bool false;
+      local_dead "__24";
+      "__25" <-{ BoolOp } val_of_bool false;
       local_dead "accum";
       CallS DropGlue_F_drop_glue_loc [] [] [@{expr} &raw{ PRef, Mut } ("f")] None
       ( Goto "_bb12")
@@ -2440,7 +2427,7 @@ Program Definition traits_iterator_Iterator_try_fold_def (DropGlue_B_drop_glue_l
      ]>%E $
      <[
      "_bb16" :=
-      if{ BoolOp }: copy{ BoolOp } ("__28") then
+      if{ BoolOp }: copy{ BoolOp } ("__25") then
        Goto "_bb15"
       else
        Goto "_bb13"

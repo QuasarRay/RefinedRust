@@ -47,7 +47,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> TX<'a, 'def, 'tcx> {
             if !reachable.insert(bb) {
                 continue;
             }
-            let terminator = self.proc.dropck_mir().basic_blocks[bb].terminator();
+            let terminator = &self.proc.dropck_mir().basic_blocks[bb].terminator;
             let terminates_control_flow = match &terminator.kind {
                 mir::TerminatorKind::Call { func, .. } => self.is_call_destination_panic(func),
                 _ => false,

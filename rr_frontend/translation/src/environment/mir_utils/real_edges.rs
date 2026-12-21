@@ -19,7 +19,7 @@ impl RealEdges {
         let mut predecessors: IndexVec<_, Vec<_>> = body.basic_blocks.iter().map(|_| Vec::new()).collect();
 
         for (bb, bb_data) in body.basic_blocks.iter_enumerated() {
-            let targets = real_targets(bb_data.terminator());
+            let targets = real_targets(&bb_data.terminator);
             for &target in &targets {
                 successors[bb].push(target);
                 predecessors[target].push(bb);

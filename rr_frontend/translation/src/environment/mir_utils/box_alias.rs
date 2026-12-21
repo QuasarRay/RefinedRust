@@ -133,7 +133,7 @@ pub(crate) fn collect_box_materialization_aliases<'tcx>(
                     .projection
                     .iter()
                     .all(|elem| matches!(elem, mir::ProjectionElem::Field(field, _) if field.as_usize() == 0))
-                || !matches!(raw_target_ty.kind(), ty::TyKind::RawPtr(inner, ty::Mutability::Not) if *inner == box_element)
+                || !matches!(raw_target_ty.kind(), ty::TyKind::RawPtr(inner, ty::Mutability::Not) if inner == box_element)
             {
                 continue;
             }

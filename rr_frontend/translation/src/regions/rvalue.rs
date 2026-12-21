@@ -26,7 +26,7 @@ fn aggregate_field_types<'tcx>(
 ) -> Result<Vec<ty::Ty<'tcx>>, TranslationError> {
     match (kind, rhs_ty.kind()) {
         (mir::AggregateKind::Tuple, ty::TyKind::Tuple(fields)) => Ok(fields.to_vec()),
-        (mir::AggregateKind::Array(_), ty::TyKind::Array(element, _)) => Ok(vec![*element]),
+        (mir::AggregateKind::Array(_), ty::TyKind::Array(element, _)) => Ok(vec![element]),
         (mir::AggregateKind::Adt(kind_def, variant, _, _, active_field), ty::TyKind::Adt(def, _))
             if kind_def == &def.did() =>
         {
@@ -41,7 +41,7 @@ fn aggregate_field_types<'tcx>(
                 })
                 .collect())
         },
-        (mir::AggregateKind::Closure(kind_def, _), ty::TyKind::Closure(def, args)) if kind_def == def => {
+        (mir::AggregateKind::Closure(kind_def, _), ty::TyKind::Closure(def, args)) if *kind_def == def => {
             Ok(args.as_closure().upvar_tys().to_vec())
         },
         _ => Err(TranslationError::ErrorReported(tcx.dcx().err(Message::UnsupportedFeature(format!(
@@ -132,7 +132,7 @@ fn get_rvalue_transfers<'tcx>(
                     format!("reference rvalue has non-reference region type {rhs_ty:?}"),
                 ))));
             };
-            add_type_transfer(tcx, did, &mut mappings, *source, *referent)?;
+            add_type_transfer(tcx, did, &mut mappings, *source, referent)?;
         },
         mir::Rvalue::Aggregate(kind, _) => {
             let field_tys = aggregate_field_types(tcx, kind, rhs_ty)?;

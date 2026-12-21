@@ -328,7 +328,7 @@ impl<'tcx, 'def> ClosureImplGenerator<'tcx, 'def> {
         let loc_name = format!("{code_name}_loc");
 
         // The scope is the same as the scope of the closure.
-        let typing_env = ty::TypingEnv::post_analysis(self.tcx, closure_did);
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(self.tcx, closure_did);
 
         // Note: this does not include all lifetimes
         let clos_args = environment::get_closure_args(self.tcx, closure_did);

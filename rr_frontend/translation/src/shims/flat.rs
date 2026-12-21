@@ -206,19 +206,19 @@ pub(crate) fn convert_ty_to_flat_type<'tcx>(tcx: ty::TyCtxt<'tcx>, ty: ty::Ty<'t
         ty::TyKind::Bool => Some(Type::Bool),
         ty::TyKind::Char => Some(Type::Char),
         ty::TyKind::Never => Some(Type::Never),
-        ty::TyKind::Int(it) => Some(Type::Int(it.to_owned())),
-        ty::TyKind::Uint(it) => Some(Type::Uint(it.to_owned())),
+        ty::TyKind::Int(it) => Some(Type::Int(it)),
+        ty::TyKind::Uint(it) => Some(Type::Uint(it)),
         ty::TyKind::Param(p) => Some(Type::Param(p.index)),
         ty::TyKind::Tuple(args) => {
             let args = args.iter().map(|ty| convert_ty_to_flat_type(tcx, ty)).collect::<Option<Vec<_>>>()?;
             Some(Type::Tuple(args))
         },
         ty::TyKind::RawPtr(ty, m) => {
-            let converted_ty = convert_ty_to_flat_type(tcx, *ty)?;
-            Some(Type::RawPtr(*m, Box::new(converted_ty)))
+            let converted_ty = convert_ty_to_flat_type(tcx, ty)?;
+            Some(Type::RawPtr(m, Box::new(converted_ty)))
         },
         ty::TyKind::Ref(r, ty, m) => {
-            let converted_ty = convert_ty_to_flat_type(tcx, *ty)?;
+            let converted_ty = convert_ty_to_flat_type(tcx, ty)?;
 
             let idx = match r.kind() {
                 ty::RegionKind::ReEarlyParam(r) => r.index,
@@ -226,7 +226,7 @@ pub(crate) fn convert_ty_to_flat_type<'tcx>(tcx: ty::TyCtxt<'tcx>, ty: ty::Ty<'t
                     unimplemented!("convert_ty_to_flat_type: unhandled region case");
                 },
             };
-            Some(Type::Ref(idx, *m, Box::new(converted_ty)))
+            Some(Type::Ref(idx, m, Box::new(converted_ty)))
         },
         _ => None,
     }

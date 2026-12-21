@@ -260,7 +260,7 @@ impl<'tcx, 'def> TR<'tcx, 'def> {
             if let Some(ty) = arg.as_type()
                 && let ty::TyKind::Param(param) = ty.kind()
             {
-                result.push((ty, scope::Params::determine_origin_of_param(did, self.tcx, *param)));
+                result.push((ty, scope::Params::determine_origin_of_param(did, self.tcx, param)));
             }
         }
         for req in requirements.iter().filter(|req| !req.is_used_in_self_trait) {
@@ -363,7 +363,7 @@ impl<'tcx, 'def> TR<'tcx, 'def> {
 
         let mut deps = BTreeSet::new();
         for clause in param_env.caller_bounds().all_clauses(self.tcx).iter() {
-            let kind = clause.kind().skip_binder();
+            let kind = clause.skip_binder();
             if let ty::ClauseKind::Trait(pred) = kind {
                 let other_did = pred.trait_ref.def_id;
 
@@ -893,7 +893,7 @@ impl<'tcx, 'def> TR<'tcx, 'def> {
         } else {
             match self_ty.kind() {
                 ty::TyKind::Adt(def, args) => {
-                    let impl_inst = self.compute_scope_inst_in_state(&mut *state, def.did(), *args)?;
+                    let impl_inst = self.compute_scope_inst_in_state(&mut *state, def.did(), args)?;
 
                     (VirtualImpl::DropGlueForAdt(OrderedDefId::new(self.tcx, def.did())), impl_inst)
                 },
@@ -908,12 +908,12 @@ impl<'tcx, 'def> TR<'tcx, 'def> {
                     }
 
                     let mut impl_inst = specs::GenericScopeInst::empty();
-                    for component in *components {
+                    for component in components {
                         let translated_ty =
                             self.type_translator().translate_type_in_state(component, &mut *state)?;
                         impl_inst.add_direct_ty_param(translated_ty);
                     }
-                    for component in *components {
+                    for component in components {
                         let Some(requirement) = self.resolve_drop_glue_requirement_in_state(
                             &mut *state,
                             component,
@@ -964,7 +964,7 @@ impl<'tcx, 'def> TR<'tcx, 'def> {
         if let ty::TyKind::Alias(_, alias) = self_ty.kind()
             && matches!(alias.kind, ty::AliasTyKind::Projection { .. })
         {
-            self_ty = ty::Ty::new_alias(self.tcx, ty::IsRigid::No, *alias);
+            self_ty = ty::Ty::new_alias(self.tcx, ty::IsRigid::No, alias);
         }
 
         let spec = if matches!(self_ty.kind(), ty::TyKind::Param(_))
@@ -1364,7 +1364,7 @@ impl<'tcx, 'def> TR<'tcx, 'def> {
         let current_typing_env: ty::TypingEnv<'tcx> = state.get_typing_env(self.tcx);
         trace!("current typing env: {current_typing_env:?}");
 
-        let target_typing_env = ty::TypingEnv::post_analysis(self.tcx, did);
+        let target_typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(self.tcx, did);
         trace!("target typing env {target_typing_env:?}");
 
         // Get the trait requirements of the target
@@ -1552,13 +1552,13 @@ impl<'tcx, 'def> TR<'tcx, 'def> {
                         format!("drop glue not registered for {self_ty:?}"),
                     )))
                 })?;
-                let inst = self.compute_scope_inst_in_state(state, adt.did(), *adt_args)?;
+                let inst = self.compute_scope_inst_in_state(state, adt.did(), adt_args)?;
                 specs::traits::ReqInstSpec::Specialized(specs::traits::SpecializedImpl::new(impl_ref, inst))
             },
             ty::TyKind::Tuple(tys) if !tys.is_empty() && tys.len() <= 5 => {
                 let impl_ref = self.lookup_virtual_impl(VirtualImpl::DropGlueForTuple(tys.len())).unwrap();
                 let mut inst = specs::GenericScopeInst::empty();
-                for ty in *tys {
+                for ty in tys {
                     inst.add_direct_ty_param(self.type_translator().translate_type_in_state(ty, state)?);
                     let req = self.resolve_drop_glue_requirement(state, ty, specs::TyParamOrigin::Direct)?;
                     inst.add_trait_requirement(self.translate_trait_req_inst_in_state(state, req.req_inst)?);
@@ -1807,7 +1807,7 @@ impl<'tcx, 'def> TR<'tcx, 'def> {
         let mut param_scope = scope::Params::new_from_generics(self.tcx, self.tcx.mk_args(parent_args), None);
         param_scope.add_param_env(closure_did, self.tcx, self.type_translator(), self)?;
 
-        let typing_env = ty::TypingEnv::post_analysis(self.tcx, closure_did);
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(self.tcx, closure_did);
         let state = types::TraitState::new(param_scope.clone(), typing_env, None, Some(&info.region_map));
         let mut state = types::STInner::TraitReqs(Box::new(state));
 
@@ -2017,7 +2017,7 @@ impl<'tcx, 'def> TR<'tcx, 'def> {
         let trait_ref = header.trait_ref.skip_binder();
 
         // set up scope
-        let typing_env = ty::TypingEnv::post_analysis(self.tcx, trait_impl_did);
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(self.tcx, trait_impl_did);
         let mut deps = BTreeSet::new();
 
         // using the ADT translation state to track dependencies on other impls and ADTs

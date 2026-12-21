@@ -85,7 +85,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> DropGlueTX<'a, 'def, 'tcx> {
         };
         let adt_did = adt_def.did();
 
-        let typing_env = ty::TypingEnv::post_analysis(tcx, adt_did);
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(tcx, adt_did);
         if !tcx.needs_drop_raw(typing_env.as_query_input(adt_ty)) {
             return Err(TranslationError::ErrorReported(tcx.dcx().err(Message::UnsupportedFeature(
                 format!("drop-glue translation requested for trivially droppable type {adt_ty:?}"),
@@ -102,7 +102,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> DropGlueTX<'a, 'def, 'tcx> {
         let generic_scope = Self::setup_generic_scope(
             tcx,
             adt_did,
-            *adt_args,
+            adt_args,
             ty_translator,
             trait_registry,
             &mut translated_fn,
@@ -174,7 +174,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> DropGlueTX<'a, 'def, 'tcx> {
             trace!("drop-glue local {local:?}: {:?}", decl.ty);
         }
         for (bb, data) in body.basic_blocks.iter_enumerated() {
-            trace!("drop-glue {bb:?} terminator: {:?}", data.terminator().kind);
+            trace!("drop-glue {bb:?} terminator: {:?}", data.terminator.kind);
         }
     }
 
@@ -242,7 +242,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> DropGlueTX<'a, 'def, 'tcx> {
         used_literals: &RefCell<BTreeMap<types::scope::AdtUseKey, specs::types::LiteralUse<'def>>>,
         used_tuples: &RefCell<BTreeMap<Vec<lang::SynType>, specs::types::LiteralUse<'def>>>,
     ) -> Result<specs::Type<'def>, TranslationError> {
-        let typing_env = ty::TypingEnv::post_analysis(tcx, adt_did);
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(tcx, adt_did);
         let mut shim_state = types::STInner::ShimTranslation(Box::new(types::ShimState::new(
             typing_env,
             generic_scope.clone(),
@@ -476,7 +476,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> DropGlueTX<'a, 'def, 'tcx> {
             match projection {
                 mir::ProjectionElem::Deref => {
                     current_ty = match current_ty.kind() {
-                        ty::TyKind::Ref(_, inner, _) | ty::TyKind::RawPtr(inner, _) => *inner,
+                        ty::TyKind::Ref(_, inner, _) | ty::TyKind::RawPtr(inner, _) => inner,
                         ty::TyKind::Adt(adt_def, args) if adt_def.is_box() => {
                             let [inner, _alloc] = args.as_slice() else {
                                 return Err(TranslationError::ErrorReported(self.tcx.dcx().err(
@@ -562,7 +562,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> DropGlueTX<'a, 'def, 'tcx> {
                         "drop-glue semantic place typing got missing field {field:?} of {current_ty:?} in {place:?}"
                     ))))
                 })?;
-                Ok(field_def.ty(self.tcx, *adt_args).skip_norm_wip())
+                Ok(field_def.ty(self.tcx, adt_args).skip_norm_wip())
             },
 
             ty::TyKind::Tuple(fields) => fields.get(field.as_usize()).copied().ok_or_else(|| {
@@ -580,7 +580,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> DropGlueTX<'a, 'def, 'tcx> {
     }
 
     pub(super) fn shim_state(&self) -> types::STInner<'_, 'def, 'tcx> {
-        let typing_env = ty::TypingEnv::post_analysis(self.tcx, self.adt_did);
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(self.tcx, self.adt_did);
         types::STInner::ShimTranslation(Box::new(types::ShimState::new(
             typing_env,
             self.generic_scope.clone(),
@@ -591,7 +591,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> DropGlueTX<'a, 'def, 'tcx> {
 
     /// Semantic specifications need the preserved generic regions, unlike shim layout uses.
     pub(super) fn spec_state(&self) -> types::STInner<'_, 'def, 'tcx> {
-        let typing_env = ty::TypingEnv::post_analysis(self.tcx, self.adt_did);
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(self.tcx, self.adt_did);
         types::STInner::TraitReqs(Box::new(types::TraitState::new(
             self.generic_scope.clone(),
             typing_env,
@@ -640,7 +640,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> DropGlueTX<'a, 'def, 'tcx> {
     }
 
     fn translate_drop_glue_spec_type(&self, ty: ty::Ty<'tcx>) -> Result<specs::Type<'def>, TranslationError> {
-        let typing_env = ty::TypingEnv::post_analysis(self.tcx, self.adt_did);
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(self.tcx, self.adt_did);
         self.ty_translator.translate_type_in_scope(&self.generic_scope, typing_env, ty)
     }
 }

@@ -59,7 +59,7 @@ impl<'tcx> ty::TypeFolder<ty::TyCtxt<'tcx>> for TyVarFolder<'tcx> {
     fn fold_ty(&mut self, t: ty::Ty<'tcx>) -> ty::Ty<'tcx> {
         match t.kind() {
             ty::TyKind::Param(param) => {
-                self.tyvars.insert(*param);
+                self.tyvars.insert(param);
                 t
             },
             ty::TyKind::Alias(_, alias_ty) if matches!(alias_ty.kind, ty::AliasTyKind::Projection { .. }) => {
@@ -71,7 +71,7 @@ impl<'tcx> ty::TypeFolder<ty::TyCtxt<'tcx>> for TyVarFolder<'tcx> {
                 {
                     normalized_ty.fold_with(self);
                 } else {
-                    self.projections.insert(*alias_ty);
+                    self.projections.insert(alias_ty);
                 }
 
                 t

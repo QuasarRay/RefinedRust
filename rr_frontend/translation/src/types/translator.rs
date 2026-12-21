@@ -389,7 +389,7 @@ impl<'def, 'tcx> STInner<'_, 'def, 'tcx> {
     /// Get the `ParamEnv` for the current state.
     pub(crate) fn get_typing_env(&self, tcx: ty::TyCtxt<'tcx>) -> ty::TypingEnv<'tcx> {
         match &self {
-            Self::InFunction(state) => ty::TypingEnv::post_analysis(tcx, state.did),
+            Self::InFunction(state) => ty::TypingEnv::post_analysis_no_rigid_aliases(tcx, state.did),
             Self::TranslateAdt(state) => *state.typing_env,
             Self::CalleeTranslation(state) => state.typing_env,
             Self::ShimTranslation(state) => state.typing_env,
@@ -896,15 +896,15 @@ impl<'def, 'tcx: 'def> TX<'def, 'tcx> {
                 // Check if we have a shim
                 // we prefer to use the registered ADT instead of the shim, to support things like `#raw`
                 if self.is_registered_remote_adt(adt.did()) {
-                    return self.generate_adt_shim_use(*adt, *args, st);
+                    return self.generate_adt_shim_use(adt, args, st);
                 }
 
                 if adt.is_struct() {
                     info!("generating struct use for {:?}", adt.did());
                     // register the ADT, if necessary
-                    self.register_adt(*adt)?;
+                    self.register_adt(adt)?;
 
-                    return self.generate_struct_use_noshim(adt.did(), *args, st).map(specs::Type::Struct);
+                    return self.generate_struct_use_noshim(adt.did(), args, st).map(specs::Type::Struct);
                 }
 
                 if adt.is_enum() {
@@ -916,10 +916,10 @@ impl<'def, 'tcx: 'def> TX<'def, 'tcx> {
                         ));
                     };
 
-                    self.register_adt(*adt)?;
+                    self.register_adt(adt)?;
 
                     return self
-                        .generate_enum_variant_use_noshim(adt.did(), variant, *args, st)
+                        .generate_enum_variant_use_noshim(adt.did(), variant, args, st)
                         .map(specs::Type::Struct);
                 }
 
@@ -928,7 +928,7 @@ impl<'def, 'tcx: 'def> TX<'def, 'tcx> {
                 ))))
             },
 
-            ty::TyKind::Tuple(args) => self.generate_tuple_use(*args, st).map(specs::Type::Literal),
+            ty::TyKind::Tuple(args) => self.generate_tuple_use(args, st).map(specs::Type::Literal),
 
             _ => Err(TranslationError::ErrorReported(
                 self.tcx.dcx().err(error::Message::ExpectedStructlike(format!("{ty}"))),
@@ -1107,7 +1107,7 @@ impl<'def, 'tcx: 'def> TX<'def, 'tcx> {
         scope.add_param_env(adt.did(), self.tcx, self, self.trait_registry())?;
 
         let tcx = self.tcx;
-        let typing_env = ty::TypingEnv::post_analysis(tcx, adt.did());
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(tcx, adt.did());
 
         // to account for recursive structs and enable establishing circular references,
         // we first generate a dummy struct (None)
@@ -1217,7 +1217,7 @@ impl<'def, 'tcx: 'def> TX<'def, 'tcx> {
             })?;
         }
 
-        let typing_env = ty::TypingEnv::post_analysis(self.tcx(), ty.def_id);
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(self.tcx(), ty.def_id);
         let adt_ty = self.tcx().type_of(ty.def_id).skip_binder();
         let has_trivial_drop = !adt_ty.needs_drop(self.tcx(), typing_env);
 
@@ -1497,7 +1497,7 @@ impl<'def, 'tcx: 'def> TX<'def, 'tcx> {
         scope.add_param_env(def.did(), self.tcx, self, self.trait_registry())?;
 
         let mut deps = BTreeSet::new();
-        let typing_env = ty::TypingEnv::post_analysis(self.tcx, def.did());
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(self.tcx, def.did());
 
         // pre-register the enum for recursion
         let enum_def_init = self.enum_arena.alloc(RefCell::new(None));
@@ -1570,7 +1570,7 @@ impl<'def, 'tcx: 'def> TX<'def, 'tcx> {
 
             // get the type of the discriminant
             let it = def.repr().discr_type();
-            let it_is_signed = it.is_signed();
+            let it_is_signed = it.signedness().is_signed();
             let translated_it = TX::translate_integer_type(it);
 
             // build the discriminant map
@@ -1758,9 +1758,9 @@ impl<'def, 'tcx: 'def> TX<'def, 'tcx> {
                     return Ok(specs::Type::Unit);
                 }
 
-                let translated_ty = self.translate_type_in_state(*ty, &mut *state)?;
+                let translated_ty = self.translate_type_in_state(ty, &mut *state)?;
 
-                let lft = TX::translate_region(&mut *state, *region);
+                let lft = TX::translate_region(&mut *state, region);
 
                 match mutability {
                     ast::ast::Mutability::Mut => Ok(specs::Type::MutRef(Box::new(translated_ty), lft)),
@@ -1774,7 +1774,7 @@ impl<'def, 'tcx: 'def> TX<'def, 'tcx> {
                 // we prefer to use the registered local ADT instead of the shim, to support things like
                 // `#raw`
                 if self.is_registered_remote_adt(adt.did()) {
-                    return self.generate_adt_shim_use(*adt, *substs, &mut *state);
+                    return self.generate_adt_shim_use(adt, substs, &mut *state);
                 }
 
                 if adt.is_struct() {
@@ -1782,7 +1782,7 @@ impl<'def, 'tcx: 'def> TX<'def, 'tcx> {
                 }
 
                 if adt.is_enum() {
-                    return self.generate_enum_use_noshim(*adt, *substs, &mut *state).map(specs::Type::Enum);
+                    return self.generate_enum_use_noshim(adt, substs, &mut *state).map(specs::Type::Enum);
                 }
 
                 Err(TranslationError::ErrorReported(
@@ -1808,7 +1808,7 @@ impl<'def, 'tcx: 'def> TX<'def, 'tcx> {
                 self.generate_tuple_use(params.iter(), &mut *state).map(specs::Type::Literal)
             },
 
-            ty::TyKind::Param(param_ty) => Ok(state.lookup_ty_param(*param_ty)),
+            ty::TyKind::Param(param_ty) => Ok(state.lookup_ty_param(param_ty)),
 
             ty::TyKind::Float(_) => Err(TranslationError::ErrorReported(
                 self.tcx
@@ -1817,8 +1817,8 @@ impl<'def, 'tcx: 'def> TX<'def, 'tcx> {
             )),
 
             ty::TyKind::Array(ty, num) => {
-                let num_eval = Self::evaluate_constant_as_uint(self.tcx, *num)?;
-                let translated_ty = self.translate_type_in_state(*ty, state)?;
+                let num_eval = Self::evaluate_constant_as_uint(self.tcx, num)?;
+                let translated_ty = self.translate_type_in_state(ty, state)?;
 
                 Ok(specs::Type::Array(Box::new(translated_ty), num_eval))
             },
@@ -1928,7 +1928,7 @@ impl<'def, 'tcx: 'def> TX<'def, 'tcx> {
     pub(crate) const fn translate_integer_type(it: abi::IntegerType) -> lang::IntType {
         match it {
             abi::IntegerType::Fixed(size, sign) => {
-                if sign {
+                if matches!(sign, abi::Signedness::Signed) {
                     match size {
                         abi::Integer::I8 => lang::IntType::I8,
                         abi::Integer::I16 => lang::IntType::I16,
@@ -1947,7 +1947,7 @@ impl<'def, 'tcx: 'def> TX<'def, 'tcx> {
                 }
             },
             abi::IntegerType::Pointer(sign) => {
-                if sign {
+                if matches!(sign, abi::Signedness::Signed) {
                     lang::IntType::ISize
                 } else {
                     lang::IntType::USize
@@ -2070,13 +2070,13 @@ impl<'def, 'tcx> TX<'def, 'tcx> {
                 if adt.is_struct() {
                     info!("generating struct use for {:?}", adt.did());
                     // register the ADT, if necessary
-                    self.register_adt(*adt)?;
-                    self.generate_struct_use(adt.did(), *args, state)
+                    self.register_adt(adt)?;
+                    self.generate_struct_use(adt.did(), args, state)
                 } else if adt.is_enum() {
                     if let Some(variant) = variant {
-                        self.register_adt(*adt)?;
+                        self.register_adt(adt)?;
                         let v = &adt.variants()[variant];
-                        self.generate_enum_variant_use(v.def_id, *args, state)
+                        self.generate_enum_variant_use(v.def_id, args, state)
                     } else {
                         Err(TranslationError::ErrorReported(
                             self.tcx
@@ -2090,7 +2090,7 @@ impl<'def, 'tcx> TX<'def, 'tcx> {
                     ))))
                 }
             },
-            ty::TyKind::Tuple(args) => self.generate_tuple_use(*args, state),
+            ty::TyKind::Tuple(args) => self.generate_tuple_use(args, state),
             ty::TyKind::Closure(_, args) => {
                 // use the upvar tuple
                 let closure_args = args.as_closure();

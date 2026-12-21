@@ -121,7 +121,7 @@ pub(crate) fn map_regions_between_types<'tcx>(
     source_ty: ty::Ty<'tcx>,
     destination_ty: ty::Ty<'tcx>,
 ) -> Result<BTreeMap<Region, Vec<AssignmentRegionSource<'tcx>>>, TranslationError> {
-    let typing_env = ty::TypingEnv::post_analysis(tcx, did);
+    let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(tcx, did);
     let source_ty = types::normalize_in_function(did, tcx, source_ty)?;
     let destination_ty = types::normalize_in_function(did, tcx, destination_ty)?;
     let mut mapper = AssignmentRegionMapper::new(tcx, typing_env);
@@ -166,7 +166,7 @@ impl<'tcx> regions::RegionBiFolder<'tcx> for AssignmentRegionMapper<'tcx> {
             return false;
         }
 
-        if mem::discriminant(source.kind()) == mem::discriminant(destination.kind()) {
+        if mem::discriminant(&source.kind()) == mem::discriminant(&destination.kind()) {
             return true;
         }
 

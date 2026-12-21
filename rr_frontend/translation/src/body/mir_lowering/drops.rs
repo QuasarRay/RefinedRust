@@ -64,7 +64,7 @@ pub(crate) trait MirDropTranslation<'def, 'tcx: 'def>:
 
         match dropped_ty.kind() {
             ty::TyKind::Adt(adt_def, adt_args) => {
-                self.register_use_adt_drop_glue(dropped_ty, *adt_def, *adt_args)
+                self.register_use_adt_drop_glue(dropped_ty, adt_def, adt_args)
             },
             ty::TyKind::Tuple(args) => self.register_use_tuple_drop_glue(dropped_ty, args),
             ty::TyKind::Param(_) => self.register_use_assumed_drop_glue(dropped_ty),
@@ -239,7 +239,7 @@ pub(crate) fn make_virtual_drop_glue_method_for_param_from_scope<'tcx, 'def>(
     // same unresolved projection rigid.
     let dropped_ty = match dropped_ty.kind() {
         ty::TyKind::Alias(_, alias) if matches!(alias.kind, ty::AliasTyKind::Projection { .. }) => {
-            ty::Ty::new_alias(tcx, ty::IsRigid::No, *alias)
+            ty::Ty::new_alias(tcx, ty::IsRigid::No, alias)
         },
         _ => dropped_ty,
     };

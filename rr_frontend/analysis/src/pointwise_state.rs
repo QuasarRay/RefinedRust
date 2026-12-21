@@ -61,7 +61,7 @@ impl<S: Serialize> Serialize for PointwiseState<'_, '_, S> {
             let term_location = self.mir.terminator_loc(bb);
             let state_before = self.lookup_before(term_location).unwrap();
 
-            let terminator_str = format!("terminator: {:?}", self.mir[bb].terminator().kind);
+            let terminator_str = format!("terminator: {:?}", self.mir[bb].terminator.kind);
 
             let new_map = FxHashMap::default();
             let map_after = self.lookup_after_block(bb).unwrap_or(&new_map);

@@ -292,7 +292,7 @@ impl<'tcx> Procedure<'tcx> {
     fn dropck_mir_mentions_local(&self, local: mir::Local) -> bool {
         self.dropck_mir.basic_blocks.iter().any(|bb| {
             bb.statements.iter().any(|stmt| Self::statement_mentions_local(stmt, local))
-                || Self::terminator_mentions_local(bb.terminator(), local)
+                || Self::terminator_mentions_local(&bb.terminator, local)
         })
     }
 
@@ -302,7 +302,9 @@ impl<'tcx> Procedure<'tcx> {
                 let (place, rvalue) = assign.as_ref();
                 Self::place_mentions_local(place, local) || Self::rvalue_mentions_local(rvalue, local)
             },
-            mir::StatementKind::StorageLive(l) | mir::StatementKind::StorageDead(l) => *l == local,
+            mir::StatementKind::StorageLive(l)
+            | mir::StatementKind::StorageDead(l)
+            | mir::StatementKind::StorageAlloc(l) => *l == local,
             mir::StatementKind::FakeRead(deref!((_, place)))
             | mir::StatementKind::PlaceMention(deref!(place))
             | mir::StatementKind::BackwardIncompatibleDropHint {
@@ -453,7 +455,7 @@ impl<'tcx> Procedure<'tcx> {
             let ty::TyKind::Ref(region, _, mutability) = ty.kind() else {
                 bug!("synthetic drop borrow local {local:?} has non-reference type: {ty:?}");
             };
-            return ty::Ty::new_ref(self.tcx, *region, place_ty, *mutability);
+            return ty::Ty::new_ref(self.tcx, region, place_ty, mutability);
         }
 
         if let Some(source) = self.copy_aliases.get(&local) {
@@ -499,6 +501,11 @@ impl<'tcx> Procedure<'tcx> {
 
         for elem in pl.projection {
             cur_ty = match elem {
+                mir::ProjectionElem::Wrap(_) | mir::ProjectionElem::View(_) => {
+                    self.tcx.dcx().fatal(Message::UnsupportedFeature(
+                        "region-sensitive place typing for wrapper/view projections".to_owned(),
+                    ));
+                },
                 mir::ProjectionElem::PhantomDeref => {
                     // Reborrow's symbolic place does not expose an ordinary reference
                     // lifetime. Do not apply the access-region rules for real derefs.
@@ -512,13 +519,13 @@ impl<'tcx> Procedure<'tcx> {
                         // lifetime supersedes the lifetimes needed to reach it.
                         ty::TyKind::Ref(region, _, ty::Mutability::Not) => {
                             access_regions.clear();
-                            access_regions.push(*region);
+                            access_regions.push(region);
                         },
                         // A mutable reference cannot be copied out. Reborrowing through it remains
                         // constrained by both its lifetime and the path used to reach it.
                         ty::TyKind::Ref(region, _, ty::Mutability::Mut) => {
-                            if !access_regions.contains(region) {
-                                access_regions.push(*region);
+                            if !access_regions.contains(&region) {
+                                access_regions.push(region);
                             }
                         },
                         // Access through a raw pointer is not governed by an earlier safe-reference
@@ -547,13 +554,13 @@ impl<'tcx> Procedure<'tcx> {
                     let ty = match cur_ty.ty.kind() {
                         ty::TyKind::Slice(..) => cur_ty.ty,
                         ty::TyKind::Array(inner, _) if !from_end => {
-                            ty::Ty::new_array(self.tcx, *inner, to - from)
+                            ty::Ty::new_array(self.tcx, inner, to - from)
                         },
                         ty::TyKind::Array(inner, size) if from_end => {
                             let size = size.try_to_target_usize(self.tcx).unwrap_or_else(|| {
                                 bug!("cannot determine array size for region-sensitive subslice projection of {cur_ty:?}")
                             });
-                            ty::Ty::new_array(self.tcx, *inner, size - from - to)
+                            ty::Ty::new_array(self.tcx, inner, size - from - to)
                         },
                         _ => {
                             bug!("subslice projection on unsupported region-sensitive place type {cur_ty:?}");
@@ -710,7 +717,7 @@ impl<'tcx> Procedure<'tcx> {
             return None;
         }
 
-        let terminator = source_block_data.terminator();
+        let terminator = &source_block_data.terminator;
         matches!(terminator.kind, mir::TerminatorKind::Call { .. }).then_some(terminator)
     }
 

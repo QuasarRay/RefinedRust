@@ -53,14 +53,14 @@ pub(crate) trait RegionBiFolder<'tcx> {
             return;
         }
 
-        if mem::discriminant(ty1.kind()) != mem::discriminant(ty2.kind()) {
+        if mem::discriminant(&ty1.kind()) != mem::discriminant(&ty2.kind()) {
             // Hack right now. Figure out how to do this properly...
             ty2 = self
                 .tcx()
                 .try_normalize_erasing_regions(*self.typing_env(), ty::Unnormalized::dummy(ty2))
                 .unwrap();
         }
-        assert_eq!(mem::discriminant(ty1.kind()), mem::discriminant(ty2.kind()));
+        assert_eq!(mem::discriminant(&ty1.kind()), mem::discriminant(&ty2.kind()));
 
         match ty1.kind() {
             ty::TyKind::Ref(r1, ty1, _) => {
@@ -68,15 +68,15 @@ pub(crate) trait RegionBiFolder<'tcx> {
                     unreachable!();
                 };
 
-                self.map_regions(*r1, *r2);
-                self.map_tys(*ty1, *ty2);
+                self.map_regions(r1, r2);
+                self.map_tys(ty1, ty2);
             },
             ty::TyKind::Adt(def1, args1) => {
                 let ty::TyKind::Adt(def2, args2) = ty2.kind() else {
                     unreachable!();
                 };
                 assert_eq!(def1, def2);
-                self.map_generic_args(*args1, *args2);
+                self.map_generic_args(args1, args2);
             },
             ty::TyKind::Param(p1) => {
                 let ty::TyKind::Param(p2) = ty2.kind() else {
@@ -117,7 +117,7 @@ pub(crate) trait RegionBiFolder<'tcx> {
                 let ty::TyKind::Slice(ty2) = ty2.kind() else {
                     unreachable!();
                 };
-                self.map_tys(*ty1, *ty2);
+                self.map_tys(ty1, ty2);
             },
             ty::TyKind::Closure(_, args1) => {
                 let ty::TyKind::Closure(_, args2) = ty2.kind() else {
@@ -144,7 +144,7 @@ pub(crate) trait RegionBiFolder<'tcx> {
                 };
                 assert_eq!(mut1, mut2);
 
-                self.map_tys(*ty1, *ty2);
+                self.map_tys(ty1, ty2);
             },
 
             ty::TyKind::Array(ty1, _len1) => {
@@ -152,7 +152,7 @@ pub(crate) trait RegionBiFolder<'tcx> {
                     unreachable!();
                 };
 
-                self.map_tys(*ty1, *ty2);
+                self.map_tys(ty1, ty2);
             },
 
             ty::TyKind::Never

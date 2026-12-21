@@ -16,8 +16,9 @@ Proof.
   rep liRStep; liShow.
   liInst Hevar_dropped [].
   rep <-! liRStep; liShow.
-  - destruct remaining as [|xhead remaining]; simpl in H23; first done.
-    injection H23 as <-.
+  - rename select (head remaining = Some _) into Hremaining_head.
+    destruct remaining as [|xhead remaining]; simpl in Hremaining_head; first done.
+    injection Hremaining_head as <-.
     simpl.
     rep <-! liRStep; liShow.
     rep liRStep; liShow.
@@ -26,7 +27,8 @@ Proof.
     iApply prove_with_subtype_default.
     rewrite big_sepL_app. simpl. iFrame.
     rep <-! liRStep; liShow.
-  - destruct remaining as [|xhead remaining]; simpl in H23; last done.
+  - rename select (head remaining = None) into Hremaining_head.
+    destruct remaining as [|xhead remaining]; simpl in Hremaining_head; last done.
     simpl.
     rep <-! liRStep; liShow.
     rep liRStep; liShow.

@@ -39,7 +39,7 @@ pub trait FixpointEngine<'mir, 'tcx: 'mir> {
 
     /// Compute the states after a terminator at `location`.
     ///
-    /// The statement can be extracted using `self.mir[location.block].terminator()`.
+    /// The statement can be extracted using `self.mir[location.block].terminator`.
     fn apply_terminator_effect(
         &self,
         state: &Self::State,
@@ -127,7 +127,7 @@ pub trait FixpointEngine<'mir, 'tcx: 'mir> {
                 }
             }
 
-            let terminator = mir[bb].terminator();
+            let terminator = &mir[bb].terminator;
             for next_bb in terminator.successors() {
                 if !new_map.contains_key(&next_bb) {
                     return Err(NoStateAfterSuccessor(bb, next_bb));

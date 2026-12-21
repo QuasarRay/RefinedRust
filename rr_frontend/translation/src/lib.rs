@@ -1850,7 +1850,7 @@ fn register_drop_glues(vcx: &mut VerificationCtxt<'_, '_>) -> Result<(), Pipelin
         }
 
         let adt_ty = vcx.tcx.type_of(did).instantiate_identity().skip_norm_wip();
-        let typing_env = ty::TypingEnv::post_analysis(vcx.tcx, did);
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(vcx.tcx, did);
         if !vcx.tcx.needs_drop_raw(typing_env.as_query_input(adt_ty)) {
             continue;
         }
@@ -2349,7 +2349,7 @@ pub fn register_consts<'tcx>(vcx: &mut VerificationCtxt<'tcx, '_>) -> Result<(),
 
         let ty = ty.skip_binder();
         let scope = scope::Params::default();
-        let typing_env = ty::TypingEnv::post_analysis(vcx.tcx, s.to_def_id());
+        let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(vcx.tcx, s.to_def_id());
         match vcx
             .type_translator
             .translate_type_in_scope(&scope, typing_env, ty)

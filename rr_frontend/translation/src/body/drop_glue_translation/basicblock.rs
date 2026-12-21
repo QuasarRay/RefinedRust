@@ -44,7 +44,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> DropGlueTX<'a, 'def, 'tcx> {
             block: bb_idx,
             statement_index: bb.statements.len(),
         };
-        let cont_stmt = self.translate_terminator(bb.terminator(), loc)?;
+        let cont_stmt = self.translate_terminator(&bb.terminator, loc)?;
         Ok(code::Stmt::Prim(prim_stmts, Box::new(cont_stmt)))
     }
 
@@ -67,6 +67,14 @@ impl<'a, 'def: 'a, 'tcx: 'def> DropGlueTX<'a, 'def, 'tcx> {
                     e1: Box::new(translated_place),
                     e2: Box::new(translated_val),
                 });
+            },
+
+            mir::StatementKind::StorageAlloc(_) => {
+                return Err(TranslationError::ErrorReported(
+                    self.tcx
+                        .dcx()
+                        .err(Message::UnsupportedFeature("MIR move-elimination StorageAlloc".to_owned())),
+                ));
             },
 
             mir::StatementKind::StorageLive(local) => {
@@ -205,7 +213,7 @@ impl<'a, 'def: 'a, 'tcx: 'def> DropGlueTX<'a, 'def, 'tcx> {
                 let mut stmt = self.translate_goto_like(loc, *target);
 
                 let ty = self.semantic_type_of_place(place)?;
-                let typing_env = ty::TypingEnv::post_analysis(self.tcx, self.adt_did);
+                let typing_env = ty::TypingEnv::post_analysis_no_rigid_aliases(self.tcx, self.adt_did);
                 if self.tcx.needs_drop_raw(typing_env.as_query_input(ty)) {
                     let (func_expr, call_info) = self.register_use_drop_glue(ty)?;
 
