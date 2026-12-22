@@ -3,11 +3,11 @@
     "ACE-RISCV": {
       "flake": false,
       "locked": {
-        "lastModified": 1794928829,
-        "narHash": "sha256-wPMCsCQHeR03dOFBfXOHU3+zPW8S22UIW9eqoL0iIwU=",
+        "lastModified": 1797948275,
+        "narHash": "sha256-RyP2wC98+l+W/SIQNrfu3aCjFye8XvGR2Cw2p1uRF40=",
         "owner": "IBM",
         "repo": "ACE-RISCV",
-        "rev": "9c30832d7a79af6bc4516848cb4f7634507480ea",
+        "rev": "36575bc1fd0428e202d152a80f206b8704da618b",
         "type": "github"
       },
       "original": {
