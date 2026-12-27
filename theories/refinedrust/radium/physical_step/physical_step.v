@@ -447,7 +447,7 @@ Section physical_step.
 
   (* Instances *)
   Global Instance elim_modal_upd_physical_step p E1 P Q :
-    ElimModal True p false (|==> P) P (|={E1}⧗=> Q) (|={E1}⧗=> Q).
+    ElimModal True p false modality_id (|==> P) P (|={E1}⧗=> Q) (|={E1}⧗=> Q).
   Proof using HBUpdFUpd.
     rewrite /ElimModal intuitionistically_if_elim /=.
     iIntros (_) "[HP HPQ]". iApply physical_step_fupd_l.
@@ -455,7 +455,7 @@ Section physical_step.
   Qed.
 
   Global Instance elim_modal_fupd_physical_step p E1 P Q :
-    ElimModal True p false (|={E1}=> P) P (|={E1}⧗=> Q) (|={E1}⧗=> Q).
+    ElimModal True p false modality_id (|={E1}=> P) P (|={E1}⧗=> Q) (|={E1}⧗=> Q).
   Proof using HBUpdFUpd.
     rewrite /ElimModal intuitionistically_if_elim
       fupd_frame_r wand_elim_r.
@@ -463,7 +463,7 @@ Section physical_step.
   Qed.
 
   Global Instance elim_modal_fupd_physical_step_weak p E1 E2 P Q :
-    ElimModal True p false (|={E1,E2}=> P) P (|={E1}⧗=> Q) (|={E2}⧗=> |={E2,E1}=> Q) | 100.
+    ElimModal True p false modality_id (|={E1,E2}=> P) P (|={E1}⧗=> Q) (|={E2}⧗=> |={E2,E1}=> Q) | 100.
   Proof using HBUpdFUpd.
     rewrite /ElimModal intuitionistically_if_elim
       fupd_frame_r wand_elim_r.
@@ -480,9 +480,9 @@ Section physical_step.
 
   (* Elimination instance for conjunctions. *)
   Global Instance elim_modal_conj (P P' Q₁ Q₂ Q₁' Q₂' : iProp Σ) :
-    ElimModal True false false P P' Q₁ Q₁' →
-    ElimModal True false false P P' Q₂ Q₂' →
-    ElimModal True false false P P' (Q₁ ∧ Q₂) (Q₁' ∧ Q₂')%I.
+    ElimModal True false false modality_id P P' Q₁ Q₁' →
+    ElimModal True false false modality_id P P' Q₂ Q₂' →
+    ElimModal True false false modality_id P P' (Q₁ ∧ Q₂) (Q₁' ∧ Q₂')%I.
   Proof.
     rewrite /ElimModal //=.
     iIntros (H1 H2 Hle) "[H HR]".

@@ -58,11 +58,14 @@ Ltac2 my_unfolder_trigger constant :=
 
 Ltac2 Set sniper_transformations as st := fun () =>
   (* simplify bool_decide *)
-  ((my_bool_decide_trigger (), Init.false, Init.None), "my_bool_decide_rewrite", trivial_filter) ::
+  ((my_bool_decide_trigger (), Init.false, Init.None), "my_bool_decide_rewrite", trivial_filter,
+    "Expose bool_decide", "Relates a bool_decide expression to its underlying proposition.") ::
   (* unfold elem_of *)
-  ((my_unfolder_trigger "elem_of", Init.false, Init.None), "my_unfolder_hyps", trivial_filter) ::
+  ((my_unfolder_trigger "elem_of", Init.false, Init.None), "my_unfolder_hyps", trivial_filter,
+    "Unfold elem_of", "Unfolds elem_of in a hypothesis.") ::
   (* unfold int_elem_of_it *)
-  ((my_unfolder_trigger "int_elem_of_it", Init.false, Init.None), "my_unfolder_hyps", trivial_filter) ::
+  ((my_unfolder_trigger "int_elem_of_it", Init.false, Init.None), "my_unfolder_hyps", trivial_filter,
+    "Unfold int_elem_of_it", "Unfolds int_elem_of_it in a hypothesis.") ::
   (st ()).
 
 

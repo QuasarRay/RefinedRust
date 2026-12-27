@@ -242,7 +242,7 @@ Section step_update.
 
   (* Instances *)
   Global Instance elim_modal_upd_step_update p E1 E1' P Q :
-    ElimModal True p false (|==> P) P (|~{E1, E1'}~> Q) (|~{E1, E1'}~> Q).
+    ElimModal True p false modality_id (|==> P) P (|~{E1, E1'}~> Q) (|~{E1, E1'}~> Q).
   Proof using HBUpdFUpd.
     rewrite /ElimModal bi.intuitionistically_if_elim /=.
     iIntros (_) "[HP HPQ]". iApply step_update_fupd_l.
@@ -250,7 +250,7 @@ Section step_update.
   Qed.
 
   Global Instance elim_modal_fupd_step_update p E1 E1' P Q :
-    ElimModal True p false (|={E1}=> P) P (|~{E1, E1'}~> Q) (|~{E1, E1'}~> Q).
+    ElimModal True p false modality_id (|={E1}=> P) P (|~{E1, E1'}~> Q) (|~{E1, E1'}~> Q).
   Proof using HBUpdFUpd.
     rewrite /ElimModal bi.intuitionistically_if_elim
       fupd_frame_r bi.wand_elim_r.
@@ -258,7 +258,7 @@ Section step_update.
   Qed.
 
   Global Instance elim_modal_fupd_step_update_weak p E1 E1' E2 P Q :
-    ElimModal True p false (|={E1,E2}=> P) P (|~{E1, E1'}~> Q) (|~{E2, E1'}~>|={E2,E1}=> Q) | 100.
+    ElimModal True p false modality_id (|={E1,E2}=> P) P (|~{E1, E1'}~> Q) (|~{E2, E1'}~>|={E2,E1}=> Q) | 100.
   Proof using HBUpdFUpd.
     rewrite /ElimModal bi.intuitionistically_if_elim
       fupd_frame_r bi.wand_elim_r.
@@ -296,7 +296,7 @@ Use [iApply step_update_intro] to introduce mask-changing step update modalities
   Proof. by intros []. Qed.
 
   Global Instance elim_modal_step_upd_physical_step_1 p E1 E2 P Q :
-    ElimModal True p false (|~{E1, E2}~> P) emp (|={E1}⧗=> Q) (|={E2}⧗=> P -∗ Q).
+    ElimModal True p false modality_id (|~{E1, E2}~> P) emp (|={E1}⧗=> Q) (|={E2}⧗=> P -∗ Q).
   Proof.
     rewrite /ElimModal bi.intuitionistically_if_elim /=.
     iIntros (?) "[HP HPQ]".
@@ -305,7 +305,7 @@ Use [iApply step_update_intro] to introduce mask-changing step update modalities
     iIntros "[HP HPQ]". by iApply "HP".
   Qed.
   Global Instance elim_modal_step_upd_physical_step_2 p E1 E2 P Q :
-    ElimModal (E1 ⊆ E2) p false (|~{E1}~> P) emp (|={E2}⧗=> Q) (|={E2∖E1}⧗=> P -∗ Q).
+    ElimModal (E1 ⊆ E2) p false modality_id (|~{E1}~> P) emp (|={E2}⧗=> Q) (|={E2∖E1}⧗=> P -∗ Q).
   Proof.
     rewrite /ElimModal bi.intuitionistically_if_elim /=. iIntros (Hle) "[Hupd HPQ]".
     iDestruct (step_update_frame _ _ (E2 ∖ E1) with "Hupd") as "Hupd"; [set_solver..|].
@@ -313,20 +313,20 @@ Use [iApply step_update_intro] to introduce mask-changing step update modalities
     iMod "Hupd" as "_". by iApply "HPQ".
   Qed.
   Global Instance elim_modal_step_upd_physical_step_3 p E P Q :
-    ElimModal True p false (|~~> P) emp (|={E}⧗=> Q) (|={E}⧗=> P -∗ Q).
+    ElimModal True p false modality_id (|~~> P) emp (|={E}⧗=> Q) (|={E}⧗=> P -∗ Q).
   Proof.
     rewrite /ElimModal bi.intuitionistically_if_elim /=. iIntros (Hle) "[Hupd HPQ]".
     iMod "Hupd" as "_". rewrite difference_empty_L. by iApply "HPQ".
   Qed.
 
   Global Instance elim_modal_step_upd_step_upd_1 p E1 E2 E3 P Q :
-    ElimModal True p false (|~{E1, E2}~> P) emp (|~{E1, E3}~> Q) (|~{E2, E3}~> P -∗ Q).
+    ElimModal True p false modality_id (|~{E1, E2}~> P) emp (|~{E1, E3}~> Q) (|~{E2, E3}~> P -∗ Q).
   Proof.
     rewrite /ElimModal bi.intuitionistically_if_elim /=. iIntros (?) "[HP HPQ]".
     iApply (step_update_impl with "[$] (HPQ [//])").
   Qed.
   Global Instance elim_modal_step_upd_step_upd_2 p E1 E2 E3 P Q :
-    ElimModal (E1 ⊆ E2) p false (|~{E1}~> P) emp (|~{E2, E3}~> Q) (|~{E2∖E1, E3}~> P -∗ Q).
+    ElimModal (E1 ⊆ E2) p false modality_id (|~{E1}~> P) emp (|~{E2, E3}~> Q) (|~{E2∖E1, E3}~> P -∗ Q).
   Proof.
     rewrite /ElimModal bi.intuitionistically_if_elim /=. iIntros (Hle) "[Hupd HPQ]".
     iDestruct (step_update_frame _ _ (E2 ∖ E1) with "Hupd") as "Hupd"; [set_solver..|].
@@ -334,7 +334,7 @@ Use [iApply step_update_intro] to introduce mask-changing step update modalities
     iMod "Hupd" as "_". by iApply "HPQ".
   Qed.
   Global Instance elim_modal_step_upd_step_upd_3 p E1 E2 P Q :
-    ElimModal True p false (|~~> P) emp (|~{E1, E2}~> Q) (|~{E1, E2}~> P -∗ Q).
+    ElimModal True p false modality_id (|~~> P) emp (|~{E1, E2}~> Q) (|~{E1, E2}~> P -∗ Q).
   Proof.
     rewrite /ElimModal bi.intuitionistically_if_elim /=. iIntros (Hle) "[Hupd HPQ]".
     iMod "Hupd" as "_". rewrite difference_empty_L. by iApply "HPQ".
@@ -482,4 +482,3 @@ Module logical_step.
     Global Typeclasses Opaque logical_step.
   End logical_step.
 End logical_step.
-

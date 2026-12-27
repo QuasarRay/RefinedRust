@@ -1222,11 +1222,11 @@ Ltac dist_later_2_intro :=
 Ltac unfold_sidx :=
   repeat match goal with
   | H : (_ < _)%sidx |- _ =>
-      unfold sidx_lt, natSI in H
+      unfold SIdx.lt, natSI in H
   end;
   try match goal with
   | |- (_ < _)%sidx =>
-      unfold sidx_lt, natSI
+      unfold SIdx.lt, natSI
   end
 .
 

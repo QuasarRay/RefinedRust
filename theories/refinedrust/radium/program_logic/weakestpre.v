@@ -532,14 +532,14 @@ Section proofmode_classes.
   Proof. by rewrite /IsExcept0 -{2}fupd_wp -except_0_fupd -fupd_intro. Qed.
 
   Global Instance elim_modal_bupd_wp p s E e P Φ :
-    ElimModal True p false (|==> P) P (WP e @ s; E {{ Φ }}) (WP e @ s; E {{ Φ }}).
+    ElimModal True p false modality_id (|==> P) P (WP e @ s; E {{ Φ }}) (WP e @ s; E {{ Φ }}).
   Proof.
     by rewrite /ElimModal intuitionistically_if_elim
       (bupd_fupd E) fupd_frame_r wand_elim_r fupd_wp.
   Qed.
 
   Global Instance elim_modal_fupd_wp p s E e P Φ :
-    ElimModal True p false (|={E}=> P) P (WP e @ s; E {{ Φ }}) (WP e @ s; E {{ Φ }}).
+    ElimModal True p false modality_id (|={E}=> P) P (WP e @ s; E {{ Φ }}) (WP e @ s; E {{ Φ }}).
   Proof.
     by rewrite /ElimModal intuitionistically_if_elim
       fupd_frame_r wand_elim_r fupd_wp.
@@ -552,12 +552,12 @@ Section proofmode_classes.
     ElimModal
       (pm_error "Goal and eliminated modality must have the same mask.
 Use [iApply fupd_wp; iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]")
-      p false
+      p false modality_id
       (|={E2}=> P) False (WP e @ s; E1 {{ Φ }}) False | 100.
   Proof. intros []. Qed.
 
   Global Instance elim_modal_fupd_wp_atomic p s E1 E2 e P Φ :
-    ElimModal (Atomic (stuckness_to_atomicity s) e) p false
+    ElimModal (Atomic (stuckness_to_atomicity s) e) p false modality_id
             (|={E1,E2}=> P) P
             (WP e @ s; E1 {{ Φ }}) (WP e @ s; E2 {{ v, |={E2,E1}=> Φ v }})%I | 100.
   Proof.
@@ -569,7 +569,7 @@ Use [iApply fupd_wp; iMod (fupd_mask_subseteq E2)] to adjust the mask of your go
     ElimModal
       (pm_error "Goal and eliminated modality must have the same mask.
 Use [iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]")
-      p false
+      p false modality_id
       (|={E2,E2'}=> P) False
       (WP e @ s; E1 {{ Φ }}) False | 200.
   Proof. intros []. Qed.
@@ -602,7 +602,7 @@ Use [iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]")
 
   Global Instance elim_modal_step_credit_update_wp E P s e Φ :
     TCEq (to_val e) None →
-    ElimModal True false false (step_credit_update E P) P
+    ElimModal True false false modality_id (step_credit_update E P) P
       (WP e @ s; E {{ Φ }}) (WP e @ s; E {{ Φ }}).
   Proof.
     rewrite /ElimModal. iIntros (He _) "[Hupdate Hcont]".

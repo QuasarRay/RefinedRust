@@ -11,7 +11,7 @@ RefinedRust is a prototype framework for verifying safe and unsafe Rust code.
 license: "BSD-3-Clause"
 
 depends: [
-  "rocq-core" { (= "9.2.0" ) }
+  "rocq-core" { (= "9.2.1" ) }
   "rocq-stdlib" { (= "9.1.0") }
   "rocq-stdpp"
   "rocq-stdpp-unstable"
@@ -24,12 +24,12 @@ depends: [
 ]
 
 pin-depends: [
-  ["rocq-stdpp.dev" "git+https://gitlab.mpi-sws.org/iris/stdpp.git#14c0bc58f09e5dc237b497f28853eb986935bfb1"]
-  ["rocq-stdpp-unstable.dev" "git+https://gitlab.mpi-sws.org/iris/stdpp.git#14c0bc58f09e5dc237b497f28853eb986935bfb1"]
-  ["rocq-stdpp-bitvector.dev" "git+https://gitlab.mpi-sws.org/iris/stdpp.git#14c0bc58f09e5dc237b497f28853eb986935bfb1"]
-  ["rocq-iris.dev" "git+https://gitlab.mpi-sws.org/iris/iris.git#017e6f709b8ece9eaf2a3bf4cb554258a86dab8f"]
-  ["rocq-iris-contrib.dev" "git+https://gitlab.mpi-sws.org/iris/iris-contrib.git#027bb25cff3a0a4dcab4f9013f6959383ad86014"]
-  ["coq-lifetime-logic.dev" "git+https://gitlab.mpi-sws.org/iris/lambda-rust.git#fae056a5a19e59e9173016a72a3d32d63f656764"]
+  ["rocq-stdpp.dev" "git+https://gitlab.mpi-sws.org/iris/stdpp.git#eff4b496d1348770770ff262b8a9dff3f89592b7"]
+  ["rocq-stdpp-unstable.dev" "git+https://gitlab.mpi-sws.org/iris/stdpp.git#eff4b496d1348770770ff262b8a9dff3f89592b7"]
+  ["rocq-stdpp-bitvector.dev" "git+https://gitlab.mpi-sws.org/iris/stdpp.git#eff4b496d1348770770ff262b8a9dff3f89592b7"]
+  ["rocq-iris.dev" "git+https://gitlab.mpi-sws.org/iris/iris.git#9ef17a3ab02d4a9492915bdb11119b8b3bf2b80e"]
+  ["rocq-iris-contrib.dev" "git+https://gitlab.mpi-sws.org/iris/iris-contrib.git#911b6b7ef49751355a4f498748826bc5a3c0ab6c"]
+  ["coq-lifetime-logic.dev" "git+https://gitlab.mpi-sws.org/iris/lambda-rust.git#b6973c961f849a7dc3d949a14bbc5f4ef3cb3821"]
 ]
 
 build: [

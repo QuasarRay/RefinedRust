@@ -123,7 +123,7 @@ Section credit_steps.
     iMod ("HP" with "Hcredits Hbank") as "[Hbank >HP]". iModIntro. iFrame.
   Qed.
   Global Instance elim_modal_fupd_credit_step p E1 E2 P Q :
-    ElimModal True p false (|={E1,E2}=> P) P
+    ElimModal True p false modality_id (|={E1,E2}=> P) P
       (credit_step E1 Q) (credit_step E2 (|={E2,E1}=> Q)) | 100.
   Proof.
     rewrite /ElimModal intuitionistically_if_elim.
@@ -131,14 +131,14 @@ Section credit_steps.
     iMod "HP". iModIntro. by iApply "Hwand".
   Qed.
   Global Instance elim_modal_fupd_credit_step_same p E P Q :
-    ElimModal True p false (|={E}=> P) P (credit_step E Q) (credit_step E Q).
+    ElimModal True p false modality_id (|={E}=> P) P (credit_step E Q) (credit_step E Q).
   Proof.
     rewrite /ElimModal intuitionistically_if_elim.
     iIntros (_) "[HP Hwand]". iApply credit_step_fupd_l.
     iMod "HP". iModIntro. by iApply "Hwand".
   Qed.
   Global Instance elim_modal_bupd_credit_step p E P Q :
-    ElimModal True p false (|==> P) P (credit_step E Q) (credit_step E Q).
+    ElimModal True p false modality_id (|==> P) P (credit_step E Q) (credit_step E Q).
   Proof.
     rewrite /ElimModal intuitionistically_if_elim.
     iIntros (_) "[HP Hwand]". iApply credit_step_fupd_l.
@@ -590,12 +590,12 @@ Proof.
 Qed.
 
 Global Instance elim_modal_bupd_wps π p s Q Ψ Ψunwind P E :
-    ElimModal True p false (|==> P) P
+    ElimModal True p false modality_id (|==> P) P
       (WPs{π} s @ E {{ Q, Ψ | Ψunwind }}) (WPs{π} s @ E {{ Q, Ψ | Ψunwind }}).
 Proof. by rewrite /ElimModal intuitionistically_if_elim (bupd_fupd E) fupd_frame_r wand_elim_r fupd_wps. Qed.
 
 Global Instance elim_modal_fupd_wps π p s Q Ψ Ψunwind P E :
-    ElimModal True p false (|={E}=> P) P
+    ElimModal True p false modality_id (|={E}=> P) P
       (WPs{π} s @ E {{ Q, Ψ | Ψunwind }}) (WPs{π} s @ E {{ Q, Ψ | Ψunwind }}).
 Proof. by rewrite /ElimModal intuitionistically_if_elim fupd_frame_r wand_elim_r fupd_wps. Qed.
 
@@ -668,11 +668,11 @@ Proof.
 Qed.
 
 Global Instance elim_modal_bupd_wpe π p e Ψ P E :
-    ElimModal True p false (|==> P) P (WPe{π} e @ E {{ Ψ }}) (WPe{π} e @ E {{ Ψ }}).
+    ElimModal True p false modality_id (|==> P) P (WPe{π} e @ E {{ Ψ }}) (WPe{π} e @ E {{ Ψ }}).
 Proof. by rewrite /ElimModal intuitionistically_if_elim (bupd_fupd E) fupd_frame_r wand_elim_r fupd_wpe. Qed.
 
 Global Instance elim_modal_fupd_wpe π p e Ψ P E :
-    ElimModal True p false (|={E}=> P) P (WPe{π} e @ E {{ Ψ }}) (WPe{π} e @ E {{ Ψ }}).
+    ElimModal True p false modality_id (|={E}=> P) P (WPe{π} e @ E {{ Ψ }}) (WPe{π} e @ E {{ Ψ }}).
 Proof. by rewrite /ElimModal intuitionistically_if_elim fupd_frame_r wand_elim_r fupd_wpe. Qed.
 
 Lemma wpe_wand e E π Φ Ψ:
@@ -778,7 +778,7 @@ Global Instance is_except_0_wp π e E Φ : IsExcept0 (WPe{π} e @ E {{ Φ }}).
 Proof. rewrite expr_wp_eq. apply _. Qed.
 
 Global Instance elim_modal_bupd_wp p π e E P Φ :
-  ElimModal True p false (|==> P) P (WPe{π} e @ E {{ Φ }}) (WPe{π} e @ E {{ Φ }}).
+  ElimModal True p false modality_id (|==> P) P (WPe{π} e @ E {{ Φ }}) (WPe{π} e @ E {{ Φ }}).
 Proof.
   rewrite !expr_wp_eq. apply _.
 Qed.
